@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Verify tag version
+    name: Verify tag
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -22,6 +22,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - name: Verify tag is on main
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag '$TAG' ($GITHUB_SHA) is not on main"
+            exit 1
+          fi
+          echo "Verified tag $TAG ($GITHUB_SHA) is on main"
 
       - name: Verify tag matches package version
         env:
