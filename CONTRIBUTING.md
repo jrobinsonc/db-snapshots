@@ -20,6 +20,13 @@ bun run build     # compile the standalone binary to dist/dbs
 
 The project has no `lint`, `check` or `fmt` scripts in `package.json` on purpose (run `bun lint` directly rather than `bun run lint`): a script with one of those names would shadow Bun's built-in command.
 
+## Branching and releasing
+
+- `main` is the only release line; there are no maintenance branches.
+- A release is a `v*` tag on a commit on `main`. The tag must match `version` in `package.json`.
+- A released tag is never moved or reused. Fix a bad release by releasing a new version.
+- Only repository admins can create, change or delete `v*` tags.
+
 ## Project docs
 
 - [`GLOSSARY.md`](GLOSSARY.md): the domain language used in code, issues and docs.
