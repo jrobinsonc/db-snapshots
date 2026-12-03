@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 const INSTALL_SCRIPT = join(import.meta.dir, '..', 'install.sh');
 const REPO_URL = 'https://github.com/jrobinsonc/db-snapshots';
+const LATEST_BASE = `${REPO_URL}/releases/latest/download`;
 
 interface FixtureOptions {
   unameS?: string;
@@ -40,15 +41,32 @@ function writeExecutable(path: string, content: string): void {
   fs.writeFileSync(path, content, { mode: 0o755 });
 }
 
+function withTempDir<T>(prefix: string, run: (dir: string) => T): T {
+  const dir = fs.realpathSync(fs.mkdtempSync(join(os.tmpdir(), prefix)));
+
+  try {
+    return run(dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function releaseUrls(
+  asset: string,
+  binaryBody: string,
+  base = LATEST_BASE,
+): Record<string, string> {
+  return {
+    [`${base}/${asset}`]: binaryBody,
+    [`${base}/checksums.txt`]: `${sha256(binaryBody)}  ${asset}\n`,
+  };
+}
+
 function runInstaller(
   options: FixtureOptions,
   assert: (result: RunResult) => void,
 ): void {
-  const root = fs.realpathSync(
-    fs.mkdtempSync(join(os.tmpdir(), 'dbs-install-')),
-  );
-
-  try {
+  withTempDir('dbs-install-', (root) => {
     const homeDir = join(root, 'home');
     const stubBin = join(root, 'bin');
     const fixturesDir = join(root, 'fixtures');
@@ -163,9 +181,7 @@ fi
       homeDir,
       requestedUrls,
     });
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
+  });
 }
 
 describe('install.sh', () => {
@@ -180,22 +196,17 @@ describe('install.sh', () => {
     'downloads, verifies, and installs $asset on $unameS/$unameM to ~/.local/bin without sudo',
     ({ unameS, unameM, asset }) => {
       const binaryBody = `#!/bin/sh\necho "dbs mock ${asset}"\n`;
-      const checksums = `${sha256(binaryBody)}  ${asset}\n`;
-      const base = `${REPO_URL}/releases/latest/download`;
 
       runInstaller(
         {
           unameS,
           unameM,
-          urls: {
-            [`${base}/${asset}`]: binaryBody,
-            [`${base}/checksums.txt`]: checksums,
-          },
+          urls: releaseUrls(asset, binaryBody),
         },
         ({ exitCode, homeDir, requestedUrls }) => {
           expect(exitCode).toBe(0);
-          expect(requestedUrls).toContain(`${base}/${asset}`);
-          expect(requestedUrls).toContain(`${base}/checksums.txt`);
+          expect(requestedUrls).toContain(`${LATEST_BASE}/${asset}`);
+          expect(requestedUrls).toContain(`${LATEST_BASE}/checksums.txt`);
 
           const installedPath = join(homeDir, '.local', 'bin', 'dbs');
           expect(fs.existsSync(installedPath)).toBe(true);
@@ -209,7 +220,6 @@ describe('install.sh', () => {
   );
 
   test('fails on checksum mismatch and leaves any existing binary untouched', () => {
-    const base = `${REPO_URL}/releases/latest/download`;
     const wrongHash = '0'.repeat(64);
 
     runInstaller(
@@ -217,8 +227,8 @@ describe('install.sh', () => {
         unameS: 'Linux',
         unameM: 'x86_64',
         urls: {
-          [`${base}/dbs-linux-x64`]: 'tampered binary',
-          [`${base}/checksums.txt`]: `${wrongHash}  dbs-linux-x64\n`,
+          [`${LATEST_BASE}/dbs-linux-x64`]: 'tampered binary',
+          [`${LATEST_BASE}/checksums.txt`]: `${wrongHash}  dbs-linux-x64\n`,
         },
         setup: (homeDir) => {
           const binDir = join(homeDir, '.local', 'bin');
@@ -237,7 +247,6 @@ describe('install.sh', () => {
   });
 
   test('fails when checksums.txt does not contain an entry for the asset', () => {
-    const base = `${REPO_URL}/releases/latest/download`;
     const body = 'binary content';
 
     runInstaller(
@@ -245,8 +254,8 @@ describe('install.sh', () => {
         unameS: 'Linux',
         unameM: 'x86_64',
         urls: {
-          [`${base}/dbs-linux-x64`]: body,
-          [`${base}/checksums.txt`]: `${sha256(body)}  dbs-darwin-arm64\n`,
+          [`${LATEST_BASE}/dbs-linux-x64`]: body,
+          [`${LATEST_BASE}/checksums.txt`]: `${sha256(body)}  dbs-darwin-arm64\n`,
         },
       },
       ({ exitCode, stderr, homeDir }) => {
@@ -273,10 +282,7 @@ describe('install.sh', () => {
           unameS: 'Linux',
           unameM: 'x86_64',
           args: [versionArg],
-          urls: {
-            [`${base}/dbs-linux-x64`]: binaryBody,
-            [`${base}/checksums.txt`]: `${sha256(binaryBody)}  dbs-linux-x64\n`,
-          },
+          urls: releaseUrls('dbs-linux-x64', binaryBody, base),
         },
         ({ exitCode, homeDir, requestedUrls }) => {
           expect(exitCode).toBe(0);
@@ -292,20 +298,16 @@ describe('install.sh', () => {
 
   test('installs to DBS_INSTALL_DIR when set', () => {
     const binaryBody = 'custom env dir binary';
-    const base = `${REPO_URL}/releases/latest/download`;
-    const root = fs.realpathSync(fs.mkdtempSync(join(os.tmpdir(), 'dbs-dir-')));
 
-    try {
+    withTempDir('dbs-dir-', (root) => {
       const customDir = join(root, 'bin');
+
       runInstaller(
         {
           unameS: 'Linux',
           unameM: 'x86_64',
           env: { DBS_INSTALL_DIR: customDir },
-          urls: {
-            [`${base}/dbs-linux-x64`]: binaryBody,
-            [`${base}/checksums.txt`]: `${sha256(binaryBody)}  dbs-linux-x64\n`,
-          },
+          urls: releaseUrls('dbs-linux-x64', binaryBody),
         },
         ({ exitCode, homeDir }) => {
           expect(exitCode).toBe(0);
@@ -317,17 +319,14 @@ describe('install.sh', () => {
           );
         },
       );
-    } finally {
-      fs.rmSync(root, { recursive: true, force: true });
-    }
+    });
   });
 
   test('supports --install-dir (and takes precedence over DBS_INSTALL_DIR)', () => {
     const binaryBody = 'custom flag dir binary';
     const base = `${REPO_URL}/releases/download/v0.2.0`;
-    const root = fs.realpathSync(fs.mkdtempSync(join(os.tmpdir(), 'dbs-dir-')));
 
-    try {
+    withTempDir('dbs-dir-', (root) => {
       const envDir = join(root, 'env-bin');
       const flagDir = join(root, 'flag-bin');
 
@@ -337,10 +336,7 @@ describe('install.sh', () => {
           unameM: 'x86_64',
           args: ['--install-dir', flagDir, 'v0.2.0'],
           env: { DBS_INSTALL_DIR: envDir },
-          urls: {
-            [`${base}/dbs-linux-x64`]: binaryBody,
-            [`${base}/checksums.txt`]: `${sha256(binaryBody)}  dbs-linux-x64\n`,
-          },
+          urls: releaseUrls('dbs-linux-x64', binaryBody, base),
         },
         ({ exitCode }) => {
           expect(exitCode).toBe(0);
@@ -350,27 +346,21 @@ describe('install.sh', () => {
           expect(fs.existsSync(join(envDir, 'dbs'))).toBe(false);
         },
       );
-    } finally {
-      fs.rmSync(root, { recursive: true, force: true });
-    }
+    });
   });
 
   test('supports --install-dir=<dir> syntax', () => {
     const binaryBody = 'equals flag binary';
-    const base = `${REPO_URL}/releases/latest/download`;
-    const root = fs.realpathSync(fs.mkdtempSync(join(os.tmpdir(), 'dbs-dir-')));
 
-    try {
+    withTempDir('dbs-dir-', (root) => {
       const flagDir = join(root, 'eq-bin');
+
       runInstaller(
         {
           unameS: 'Linux',
           unameM: 'x86_64',
           args: [`--install-dir=${flagDir}`],
-          urls: {
-            [`${base}/dbs-linux-x64`]: binaryBody,
-            [`${base}/checksums.txt`]: `${sha256(binaryBody)}  dbs-linux-x64\n`,
-          },
+          urls: releaseUrls('dbs-linux-x64', binaryBody),
         },
         ({ exitCode }) => {
           expect(exitCode).toBe(0);
@@ -379,9 +369,7 @@ describe('install.sh', () => {
           );
         },
       );
-    } finally {
-      fs.rmSync(root, { recursive: true, force: true });
-    }
+    });
   });
 
   test.each([
@@ -410,12 +398,8 @@ describe('install.sh', () => {
 
   test('warns when the install directory is not on PATH (even if a prefix match is)', () => {
     const binaryBody = 'path warn binary';
-    const base = `${REPO_URL}/releases/latest/download`;
-    const root = fs.realpathSync(
-      fs.mkdtempSync(join(os.tmpdir(), 'dbs-path-')),
-    );
 
-    try {
+    withTempDir('dbs-path-', (root) => {
       const installDir = join(root, 'bin');
       const siblingPrefixDir = `${installDir}2`;
       fs.mkdirSync(siblingPrefixDir, { recursive: true });
@@ -426,10 +410,7 @@ describe('install.sh', () => {
           unameM: 'x86_64',
           args: ['--install-dir', installDir],
           extraPath: [siblingPrefixDir],
-          urls: {
-            [`${base}/dbs-linux-x64`]: binaryBody,
-            [`${base}/checksums.txt`]: `${sha256(binaryBody)}  dbs-linux-x64\n`,
-          },
+          urls: releaseUrls('dbs-linux-x64', binaryBody),
         },
         ({ exitCode, stderr }) => {
           expect(exitCode).toBe(0);
@@ -437,19 +418,13 @@ describe('install.sh', () => {
           expect(stderr).toContain(installDir);
         },
       );
-    } finally {
-      fs.rmSync(root, { recursive: true, force: true });
-    }
+    });
   });
 
   test('does not warn when the install directory is already on PATH', () => {
     const binaryBody = 'path ok binary';
-    const base = `${REPO_URL}/releases/latest/download`;
-    const root = fs.realpathSync(
-      fs.mkdtempSync(join(os.tmpdir(), 'dbs-path-')),
-    );
 
-    try {
+    withTempDir('dbs-path-', (root) => {
       const installDir = join(root, 'bin');
       fs.mkdirSync(installDir, { recursive: true });
 
@@ -459,10 +434,7 @@ describe('install.sh', () => {
           unameM: 'x86_64',
           args: ['--install-dir', `${installDir}/`],
           extraPath: [installDir],
-          urls: {
-            [`${base}/dbs-linux-x64`]: binaryBody,
-            [`${base}/checksums.txt`]: `${sha256(binaryBody)}  dbs-linux-x64\n`,
-          },
+          urls: releaseUrls('dbs-linux-x64', binaryBody),
         },
         ({ exitCode, stdout, stderr }) => {
           expect(exitCode).toBe(0);
@@ -470,9 +442,7 @@ describe('install.sh', () => {
           expect(stderr).not.toContain('PATH');
         },
       );
-    } finally {
-      fs.rmSync(root, { recursive: true, force: true });
-    }
+    });
   });
 
   test('prints usage and exits 0 for --help without downloading anything', () => {
@@ -515,12 +485,8 @@ describe('install.sh', () => {
 
   test('falls back to shasum -a 256 when sha256sum is unavailable (macOS)', () => {
     const binaryBody = 'darwin binary';
-    const base = `${REPO_URL}/releases/latest/download`;
-    const root = fs.realpathSync(
-      fs.mkdtempSync(join(os.tmpdir(), 'dbs-shasum-')),
-    );
 
-    try {
+    withTempDir('dbs-shasum-', (root) => {
       const restrictedBin = join(root, 'sysbin');
       fs.mkdirSync(restrictedBin, { recursive: true });
       for (const tool of [
@@ -544,10 +510,7 @@ describe('install.sh', () => {
           unameS: 'Darwin',
           unameM: 'arm64',
           basePath: [restrictedBin],
-          urls: {
-            [`${base}/dbs-darwin-arm64`]: binaryBody,
-            [`${base}/checksums.txt`]: `${sha256(binaryBody)}  dbs-darwin-arm64\n`,
-          },
+          urls: releaseUrls('dbs-darwin-arm64', binaryBody),
         },
         ({ exitCode, homeDir }) => {
           expect(exitCode).toBe(0);
@@ -556,8 +519,6 @@ describe('install.sh', () => {
           ).toBe(binaryBody);
         },
       );
-    } finally {
-      fs.rmSync(root, { recursive: true, force: true });
-    }
+    });
   });
 });

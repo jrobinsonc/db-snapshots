@@ -62,6 +62,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+    env:
+      TARGETS: linux-x64 linux-arm64 darwin-x64 darwin-arm64
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -74,7 +76,7 @@ jobs:
       - name: Build binaries
         run: |
           mkdir -p dist
-          for target in linux-x64 linux-arm64 darwin-x64 darwin-arm64; do
+          for target in $TARGETS; do
             bun build --compile --target="bun-$target" index.ts --outfile "dist/dbs-$target"
           done
 
@@ -82,7 +84,7 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          for target in linux-x64 linux-arm64 darwin-x64 darwin-arm64; do
+          for target in $TARGETS; do
             if [ ! -s "dist/dbs-$target" ]; then
               echo "::error::Missing or empty binary dist/dbs-$target"
               exit 1
@@ -99,12 +101,11 @@ jobs:
       - name: Generate checksums
         run: |
           cd dist
-          sha256sum \
-            dbs-linux-x64 \
-            dbs-linux-arm64 \
-            dbs-darwin-x64 \
-            dbs-darwin-arm64 \
-            > checksums.txt
+          assets=()
+          for target in $TARGETS; do
+            assets+=("dbs-$target")
+          done
+          sha256sum "${assets[@]}" > checksums.txt
           sha256sum -c checksums.txt
 
       - name: Create GitHub Release
@@ -112,11 +113,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          assets=()
+          for target in $TARGETS; do
+            assets+=("dist/dbs-$target")
+          done
           gh release create "$TAG" \
-            dist/dbs-linux-x64 \
-            dist/dbs-linux-arm64 \
-            dist/dbs-darwin-x64 \
-            dist/dbs-darwin-arm64 \
+            "${assets[@]}" \
             dist/checksums.txt \
             --repo "$GITHUB_REPOSITORY" \
             --title "$TAG" \

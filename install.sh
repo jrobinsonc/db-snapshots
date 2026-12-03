@@ -3,11 +3,11 @@ set -eu
 
 REPO="jrobinsonc/db-snapshots"
 TMP_DIR=""
-TARGET_TMP=""
+STAGED_BINARY=""
 
 cleanup() {
-  if [ -n "$TARGET_TMP" ]; then
-    rm -f "$TARGET_TMP"
+  if [ -n "$STAGED_BINARY" ]; then
+    rm -f "$STAGED_BINARY"
   fi
   if [ -n "$TMP_DIR" ]; then
     rm -rf "$TMP_DIR"
@@ -182,11 +182,11 @@ main() {
   fi
 
   mkdir -p "$install_dir"
-  TARGET_TMP="${install_dir}/.dbs.tmp.$$"
-  cp "$binary_tmp" "$TARGET_TMP"
-  chmod +x "$TARGET_TMP"
-  mv -f "$TARGET_TMP" "${install_dir}/dbs"
-  TARGET_TMP=""
+  STAGED_BINARY="${install_dir}/.dbs.tmp.$$"
+  cp "$binary_tmp" "$STAGED_BINARY"
+  chmod +x "$STAGED_BINARY"
+  mv -f "$STAGED_BINARY" "${install_dir}/dbs"
+  STAGED_BINARY=""
 
   printf 'Installed dbs to %s/dbs\n' "$install_dir"
   warn_if_not_on_path "$install_dir"

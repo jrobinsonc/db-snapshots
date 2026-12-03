@@ -32,7 +32,7 @@ To pin a version or install to a different directory:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/jrobinsonc/db-snapshots/main/install.sh | sh -s -- v0.2.0
-curl -fsSL https://raw.githubusercontent.com/jrobinsonc/db-snapshots/main/install.sh | sh -s -- --install-dir /usr/local/bin
+curl -fsSL https://raw.githubusercontent.com/jrobinsonc/db-snapshots/main/install.sh | sh -s -- --install-dir ~/bin
 ```
 
 You can also override the install directory with the `DBS_INSTALL_DIR` environment variable (`--install-dir` takes precedence).
@@ -47,6 +47,7 @@ curl -fsSL -O https://github.com/jrobinsonc/db-snapshots/releases/latest/downloa
 curl -fsSL -O https://github.com/jrobinsonc/db-snapshots/releases/latest/download/checksums.txt
 grep 'dbs-linux-x64$' checksums.txt | sha256sum -c   # on macOS: shasum -a 256 -c
 chmod +x dbs-linux-x64
+mkdir -p ~/.local/bin
 mv dbs-linux-x64 ~/.local/bin/dbs
 ```
 
