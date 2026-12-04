@@ -20,21 +20,40 @@ Take a snapshot before running migrations, switching branches, or testing querie
 
 ## Installation
 
-### Download (Linux x64)
-
-Download `dbs` from the [latest release](https://github.com/jrobinsonc/db-snapshots/releases/latest), make it executable and put it on your `PATH`:
+Install the latest release on Linux or macOS (`x64` or `arm64`):
 
 ```sh
-curl -fsSL -o dbs https://github.com/jrobinsonc/db-snapshots/releases/latest/download/dbs
-chmod +x dbs
-sudo mv dbs /usr/local/bin/
+curl -fsSL https://raw.githubusercontent.com/jrobinsonc/db-snapshots/main/install.sh | sh
 ```
 
-The binary is self-contained, so the machine you run it on doesn't need Bun.
+The script detects your platform, verifies the SHA-256 checksum against `checksums.txt`, and installs `dbs` to `~/.local/bin` without `sudo`. The binary is self-contained, so the machine you run it on doesn't need Bun.
 
-### Build from source (other platforms)
+To pin a version or install to a different directory:
 
-Prebuilt binaries are only available for Linux x64 for now. On other platforms, build `dbs` with [Bun](https://bun.com/docs/installation):
+```sh
+curl -fsSL https://raw.githubusercontent.com/jrobinsonc/db-snapshots/main/install.sh | sh -s -- v0.2.0
+curl -fsSL https://raw.githubusercontent.com/jrobinsonc/db-snapshots/main/install.sh | sh -s -- --install-dir ~/bin
+```
+
+You can also override the install directory with the `DBS_INSTALL_DIR` environment variable (`--install-dir` takes precedence).
+
+### Manual download
+
+Download the binary for your platform (`dbs-linux-x64`, `dbs-linux-arm64`, `dbs-darwin-x64` or `dbs-darwin-arm64`) and `checksums.txt` from the [latest release](https://github.com/jrobinsonc/db-snapshots/releases/latest), verify the checksum, make it executable and put it on your `PATH`:
+
+```sh
+# Replace linux-x64 with linux-arm64, darwin-x64 or darwin-arm64 as needed
+curl -fsSL -O https://github.com/jrobinsonc/db-snapshots/releases/latest/download/dbs-linux-x64
+curl -fsSL -O https://github.com/jrobinsonc/db-snapshots/releases/latest/download/checksums.txt
+grep 'dbs-linux-x64$' checksums.txt | sha256sum -c   # on macOS: shasum -a 256 -c
+chmod +x dbs-linux-x64
+mkdir -p ~/.local/bin
+mv dbs-linux-x64 ~/.local/bin/dbs
+```
+
+### Build from source
+
+On other platforms, build `dbs` with [Bun](https://bun.com/docs/installation):
 
 ```sh
 git clone https://github.com/jrobinsonc/db-snapshots.git
