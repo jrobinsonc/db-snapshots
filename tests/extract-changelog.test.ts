@@ -123,4 +123,15 @@ describe('extractChangelogSection', () => {
     expect(missing.exitCode).not.toBe(0);
     expect(missing.stderr.toString()).toContain('9.9.9');
   });
+
+  test('release.yml extracts CHANGELOG.md notes and passes --notes-file to gh release create', () => {
+    const workflow = fs.readFileSync(
+      path.join(ROOT_DIR, '.github', 'workflows', 'release.yml'),
+      'utf8',
+    );
+
+    expect(workflow).toContain('bun scripts/extract-changelog.ts "${TAG#v}"');
+    expect(workflow).toContain('--notes-file');
+    expect(workflow).not.toContain('--generate-notes');
+  });
 });
