@@ -9,7 +9,7 @@
 Take a snapshot before running migrations, switching branches, or testing queries, and load it back with a single command whenever you need a clean slate.
 
 > [!WARNING]
-> This project is in a very early stage and is **not ready to be used by any means**. Expect missing features, breaking changes and bugs. Do not use it, especially against databases that hold data you care about.
+> This tool is in an early stage and may still have bugs or breaking changes. Use it with care, especially on databases with data you can't afford to lose.
 
 ## Requirements
 
