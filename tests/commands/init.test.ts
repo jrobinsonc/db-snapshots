@@ -14,6 +14,7 @@ import { loadConfig } from '../../src/utils/load-config';
 import { renderResult } from '../../src/utils/output';
 
 const ENTRYPOINT = path.join(import.meta.dir, '..', '..', 'index.ts');
+const DEFAULTS_EXTRA_FILE_FLAG = '--defaults-extra-file=';
 const PROMPT_TIMEOUT_MS = 5000;
 const PROMPT_POLL_INTERVAL_MS = 10;
 
@@ -153,27 +154,22 @@ describe('commands/init', () => {
     });
   });
 
-  test('a typed ${VAR} reference is kept as given without a warning', async () => {
-    const { init } = setup({ ...ANSWERS, password: '${MYSQL_PWD}' });
+  test.each(['${MYSQL_PWD}', '${MYSQL_PWD:-devpass}'])(
+    'a typed %s reference is kept as given without a warning',
+    async (password) => {
+      const { init } = setup({ ...ANSWERS, password });
 
-    const result = await init({ args: new Map() });
+      const result = await init({ args: new Map() });
 
-    expect(loadConfig(configPath()).connections['local']?.password).toEqual(
-      '${MYSQL_PWD}',
-    );
-    expect(result).toMatchObject({ kind: 'init', has_literal_password: false });
-  });
-
-  test('a typed ${VAR:-default} reference is kept as given without a warning', async () => {
-    const { init } = setup({ ...ANSWERS, password: '${MYSQL_PWD:-devpass}' });
-
-    const result = await init({ args: new Map() });
-
-    expect(loadConfig(configPath()).connections['local']?.password).toEqual(
-      '${MYSQL_PWD:-devpass}',
-    );
-    expect(result).toMatchObject({ kind: 'init', has_literal_password: false });
-  });
+      expect(loadConfig(configPath()).connections['local']?.password).toEqual(
+        password,
+      );
+      expect(result).toMatchObject({
+        kind: 'init',
+        has_literal_password: false,
+      });
+    },
+  );
 
   test('it refuses, before prompting, when a config already exists', async () => {
     const existing = '{ "connections": { "keep": { "driver": "mysql" } } }';
@@ -240,14 +236,14 @@ describe('commands/init', () => {
 
     await mysqlDriver.withCredentials(connection, async (credentials) => {
       const extraFileArg = credentials.args.find((arg) =>
-        arg.startsWith('--defaults-extra-file='),
+        arg.startsWith(DEFAULTS_EXTRA_FILE_FLAG),
       );
 
       if (extraFileArg === undefined) {
         throw new Error('Expected --defaults-extra-file argument');
       }
 
-      const filePath = extraFileArg.slice('--defaults-extra-file='.length);
+      const filePath = extraFileArg.slice(DEFAULTS_EXTRA_FILE_FLAG.length);
       optionsFileContent = fs.readFileSync(filePath, 'utf8');
     });
 
