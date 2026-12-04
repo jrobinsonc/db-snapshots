@@ -66,7 +66,7 @@ dbs init
 
 Good to know:
 
-- If you type a password, it isn't saved in the file. The file gets `"${DB_PASSWORD}"` instead, and you're advised to keep the password in `.env`. See the [note on passwords](#passwords) first, because this doesn't work yet.
+- If you type a literal password, it is written directly to `.db-snapshots.json` with a warning to keep the file out of version control. Leave the password empty to omit it, or type a `${VAR}` reference (see [Passwords](#passwords) — environment-variable interpolation isn't supported yet).
 - It won't overwrite an existing `.db-snapshots.json`.
 
 ### `dbs create [name]`
@@ -203,8 +203,10 @@ Unknown fields are rejected, so a typo in a field name shows up as an error inst
 
 The password is never passed on the command line, so it doesn't show up in process lists.
 
+If you type a literal password during `dbs init`, it is written directly into `.db-snapshots.json` and `dbs` prints a warning reminding you to keep `.db-snapshots.json` out of version control.
+
 > [!NOTE]
-> Environment variables such as `"${DB_PASSWORD}"` are **not supported yet** ([#45](https://github.com/jrobinsonc/db-snapshots/issues/45)). They're sent as the literal text. Until then, either put the password in the file (and keep that file out of version control) or leave `password` out.
+> Environment variables such as `"${DB_PASSWORD}"` are **not supported yet** ([#45](https://github.com/jrobinsonc/db-snapshots/issues/45)). They're sent as the literal text. Until then, either put the password in `.db-snapshots.json` (and keep that file out of version control) or leave `password` out.
 
 ### Which connection is used
 
