@@ -1,9 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  DEFAULT_ROOT_DIR,
+  EXIT_FAILURE,
+  readPackageVersion,
+} from './release-utils';
 
-const DEFAULT_ROOT_DIR = path.resolve(import.meta.dir, '..');
 const CLI_ROOT_ARG_INDEX = 2;
-const EXIT_FAILURE = 1;
 
 const SCHEMA_URL_PATTERN =
   /https:\/\/raw\.githubusercontent\.com\/jrobinsonc\/db-snapshots\/v[^/\s"]+\/db-snapshots\.schema\.json/g;
@@ -36,19 +39,8 @@ export function extractReadmeSchemaUrls(readmeContent: string): string[] {
  * @throws {Error} When `package.json` has no `version` or `README.md` lacks the `$schema` URL pattern.
  */
 export function syncVersion(rootDir: string = DEFAULT_ROOT_DIR): void {
-  const pkgPath = path.join(rootDir, 'package.json');
   const readmePath = path.join(rootDir, 'README.md');
-
-  const pkgRaw = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as {
-    version?: unknown;
-  };
-  const version =
-    typeof pkgRaw.version === 'string' ? pkgRaw.version.trim() : '';
-
-  if (version === '') {
-    throw new Error(`Could not read a valid "version" from ${pkgPath}.`);
-  }
-
+  const version = readPackageVersion(rootDir);
   const readme = fs.readFileSync(readmePath, 'utf8');
 
   if (extractReadmeSchemaUrls(readme).length === 0) {
