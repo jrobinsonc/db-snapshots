@@ -95,35 +95,42 @@ describe('renderResult', () => {
     ).toBe('Dump file imported: baseline');
   });
 
-  test('reports a written config', () => {
+  test('reports a written config without a warning when no literal password was written', () => {
     expect(
       renderResult(
         {
           kind: 'init',
           config_file: '/app/.db-snapshots.json',
           connection: 'local',
-          password_env_var: null,
+          has_literal_password: false,
         },
         false,
       ),
     ).toBe('Config written: /app/.db-snapshots.json');
   });
 
-  test('a written config with a moved password advises putting it in .env', () => {
-    const text = renderResult(
-      {
-        kind: 'init',
-        config_file: '/app/.db-snapshots.json',
-        connection: 'local',
-        password_env_var: 'DB_PASSWORD',
-      },
-      false,
-    );
+  test('warns in yellow to keep .db-snapshots.json out of version control when a literal password was written', () => {
+    const result = {
+      kind: 'init' as const,
+      config_file: '/app/.db-snapshots.json',
+      connection: 'local',
+      has_literal_password: true,
+    };
 
-    expect(text).toStartWith('Config written: /app/.db-snapshots.json\n');
-    expect(text).toContain('The password was not written to the config.');
-    expect(text).toContain('password environment variable');
-    expect(text).toContain('.env');
+    const plain = renderResult(result, false);
+    const [, plainWarning = ''] = plain.split('\n');
+
+    expect(plain).toStartWith('Config written: /app/.db-snapshots.json\n');
+    expect(plainWarning).toContain('.db-snapshots.json');
+    expect(plainWarning).toContain('version control');
+
+    const colored = renderResult(result, true);
+    const [, warningLine = ''] = colored.split('\n');
+    const yellowAnsi = Bun.color('yellow', 'ansi');
+
+    expect(yellowAnsi).toBeString();
+    expect(warningLine).toStartWith(yellowAnsi ?? '');
+    expect(Bun.stripANSI(warningLine)).toBe(plainWarning);
   });
 
   test('lists each deleted snapshot name for cleanup', () => {
