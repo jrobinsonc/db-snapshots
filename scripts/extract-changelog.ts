@@ -1,15 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { DEFAULT_ROOT_DIR, failWithError } from './release-utils';
 
-const DEFAULT_CHANGELOG_PATH = path.resolve(
-  import.meta.dir,
-  '..',
-  'CHANGELOG.md',
-);
+const DEFAULT_CHANGELOG_PATH = path.join(DEFAULT_ROOT_DIR, 'CHANGELOG.md');
 const VERSION_ARG_INDEX = 2;
 const CHANGELOG_ARG_INDEX = 3;
 const OUTPUT_ARG_INDEX = 4;
-const EXIT_FAILURE = 1;
 
 /**
  * Extracts the release notes body for `version` (`## <version>` up to the next
@@ -94,8 +90,6 @@ if (import.meta.main) {
       process.stdout.write(notes);
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`Error: ${message}\n`);
-    process.exit(EXIT_FAILURE);
+    failWithError(error);
   }
 }

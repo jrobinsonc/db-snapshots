@@ -2,7 +2,7 @@ import readline from 'node:readline/promises';
 import {
   DEFAULT_ROOT_DIR,
   defaultExec,
-  EXIT_FAILURE,
+  failWithError,
   readPackageVersion,
   runChecked,
   verifyCleanUpToDateMain,
@@ -127,8 +127,6 @@ if (import.meta.main) {
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`Error: ${message}\n`);
-    process.exit(EXIT_FAILURE);
+    failWithError(error);
   }
 }

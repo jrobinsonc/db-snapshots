@@ -96,7 +96,7 @@ export async function runChecked(
   const result = await exec(command, options);
 
   if (result.exitCode !== 0) {
-    const detail = (result.stderr.trim() || result.stdout.trim()).trim();
+    const detail = result.stderr.trim() || result.stdout.trim();
     const suffix = detail === '' ? '' : `: ${detail}`;
 
     throw new Error(
@@ -188,4 +188,15 @@ export async function verifyCleanUpToDateMain(
   }
 
   return head;
+}
+
+/**
+ * Writes a formatted error line to stderr and terminates with {@link EXIT_FAILURE}.
+ *
+ * @param error - Caught error value.
+ */
+export function failWithError(error: unknown): never {
+  const message = error instanceof Error ? error.message : String(error);
+  process.stderr.write(`Error: ${message}\n`);
+  process.exit(EXIT_FAILURE);
 }

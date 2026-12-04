@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   DEFAULT_ROOT_DIR,
-  EXIT_FAILURE,
+  failWithError,
   readPackageVersion,
 } from './release-utils';
 
@@ -66,8 +66,6 @@ if (import.meta.main) {
   try {
     syncVersion(rootDir);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`Error: ${message}\n`);
-    process.exit(EXIT_FAILURE);
+    failWithError(error);
   }
 }
