@@ -161,7 +161,7 @@ Good to know:
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/jrobinsonc/db-snapshots/v0.1.0/db-snapshots.schema.json",
+  "$schema": "https://raw.githubusercontent.com/jrobinsonc/db-snapshots/v0.1.1/db-snapshots.schema.json",
   "default_connection": "local",
   "storage": "snapshots",
   "connections": {
