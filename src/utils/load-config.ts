@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import schema from '../../db-snapshots.schema.json';
 import { UserError } from './exceptions';
+import { CONFIG_FILE_NAME } from './find-config-file';
 
 /** The settings that identify one database to snapshot or load into. */
 export interface ConnectionConfig {
@@ -80,7 +81,7 @@ function findViolation(
     return undefined;
   }
 
-  const missing = rule.required?.find((key) => !(key in value));
+  const missing = rule.required?.find((key) => !Object.hasOwn(value, key));
 
   if (missing !== undefined) {
     return `${name} is missing the required field "${missing}"`;
@@ -94,7 +95,10 @@ function findViolation(
   }
 
   for (const [key, child] of Object.entries(value)) {
-    const childRule = rule.properties?.[key] ?? rule.additionalProperties;
+    const childRule =
+      rule.properties !== undefined && Object.hasOwn(rule.properties, key)
+        ? rule.properties[key]
+        : rule.additionalProperties;
     const childPath = fieldPath === '' ? key : `${fieldPath}.${key}`;
 
     if (childRule === false) {
@@ -114,20 +118,24 @@ function findViolation(
 }
 
 /**
- * Reads and validates a `.db-snapshots.json` file against the shipped schema.
+ * Parses and validates `.db-snapshots.json` content against the shipped schema.
  *
- * @param configPath - Path of the config file
+ * @param content - Raw JSON text of the config file
+ * @param configPath - Path of the config file, used for error messages and resolving `storage`
  * @returns the config with defaults applied and `storage` made absolute
- * @throws {UserError} with code `config_invalid` when the file breaks the schema
+ * @throws {UserError} with code `config_invalid` when the content breaks the schema
  */
-export function loadConfig(configPath: string): ProjectConfig {
+export function parseConfig(
+  content: string,
+  configPath: string = CONFIG_FILE_NAME,
+): ProjectConfig {
   const invalidConfig = (reason: string): UserError =>
     new UserError(`Invalid config ${configPath}: ${reason}.`, 'config_invalid');
 
   let parsed: unknown;
 
   try {
-    parsed = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    parsed = JSON.parse(content);
   } catch (error) {
     if (!(error instanceof SyntaxError)) {
       throw error;
@@ -154,4 +162,15 @@ export function loadConfig(configPath: string): ProjectConfig {
       config.storage ?? DEFAULT_STORAGE,
     ),
   };
+}
+
+/**
+ * Reads and validates a `.db-snapshots.json` file against the shipped schema.
+ *
+ * @param configPath - Path of the config file
+ * @returns the config with defaults applied and `storage` made absolute
+ * @throws {UserError} with code `config_invalid` when the file breaks the schema
+ */
+export function loadConfig(configPath: string): ProjectConfig {
+  return parseConfig(fs.readFileSync(configPath, 'utf8'), configPath);
 }

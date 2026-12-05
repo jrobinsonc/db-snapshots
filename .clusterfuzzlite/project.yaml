@@ -1,0 +1,8 @@
+base_os_version: ubuntu-24-04
+homepage: https://github.com/jrobinsonc/db-snapshots
+language: javascript
+main_repo: https://github.com/jrobinsonc/db-snapshots
+fuzzing_engines:
+  - libfuzzer
+sanitizers:
+  - none
