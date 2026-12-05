@@ -1,6 +1,7 @@
 node_modules/
 coverage/
 dist/
+.clusterfuzzlite/dist/
 dump/
 !dump/.gitkeep
 yarn-error.log

@@ -1,0 +1,7 @@
+{
+  "name": "db-snapshots-fuzz",
+  "private": true,
+  "devDependencies": {
+    "@jazzer.js/core": "4.0.0"
+  }
+}
