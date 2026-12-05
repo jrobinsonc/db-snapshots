@@ -30,9 +30,9 @@ describe('utils/loadConfig', () => {
     return file;
   }
 
-  function loadError(content: unknown): UserError {
+  function configInvalidError(run: () => unknown): UserError {
     try {
-      loadConfig(writeConfig(content));
+      run();
     } catch (error) {
       expect(error).toBeInstanceOf(UserError);
       expect((error as UserError).code).toEqual('config_invalid');
@@ -40,7 +40,11 @@ describe('utils/loadConfig', () => {
       return error as UserError;
     }
 
-    throw new Error('expected loadConfig to throw');
+    throw new Error('expected config validation to throw');
+  }
+
+  function loadError(content: unknown): UserError {
+    return configInvalidError(() => loadConfig(writeConfig(content)));
   }
 
   test('it defaults storage to snapshots next to the config file', () => {
@@ -163,30 +167,17 @@ describe('utils/loadConfig', () => {
     expect(config.connections).toEqual({ local: LOCAL });
   });
 
-  function parseError(payload: string): UserError {
-    try {
-      parseConfig(payload);
-    } catch (error) {
-      expect(error).toBeInstanceOf(UserError);
-      expect((error as UserError).code).toEqual('config_invalid');
-
-      return error as UserError;
-    }
-
-    throw new Error('expected parseConfig to throw');
-  }
-
   test('it rejects Object.prototype property names at the root and on Connections', () => {
     for (const key of ['__proto__', 'constructor', 'toString', 'valueOf']) {
       const rootPayload = `{"${key}": 1, "connections": {"local": {"driver": "mysql"}}}`;
-      expect(parseError(rootPayload).message).toContain(
-        `unknown field "${key}"`,
-      );
+      expect(
+        configInvalidError(() => parseConfig(rootPayload)).message,
+      ).toContain(`unknown field "${key}"`);
 
       const connectionPayload = `{"connections": {"local": {"driver": "mysql", "${key}": 1}}}`;
-      expect(parseError(connectionPayload).message).toContain(
-        `unknown field "connections.local.${key}"`,
-      );
+      expect(
+        configInvalidError(() => parseConfig(connectionPayload)).message,
+      ).toContain(`unknown field "connections.local.${key}"`);
     }
   });
 });
