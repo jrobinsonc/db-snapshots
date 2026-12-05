@@ -163,15 +163,28 @@ describe('utils/loadConfig', () => {
     expect(config.connections).toEqual({ local: LOCAL });
   });
 
+  function parseError(payload: string): UserError {
+    try {
+      parseConfig(payload);
+    } catch (error) {
+      expect(error).toBeInstanceOf(UserError);
+      expect((error as UserError).code).toEqual('config_invalid');
+
+      return error as UserError;
+    }
+
+    throw new Error('expected parseConfig to throw');
+  }
+
   test('it rejects Object.prototype property names at the root and on Connections', () => {
     for (const key of ['__proto__', 'constructor', 'toString', 'valueOf']) {
       const rootPayload = `{"${key}": 1, "connections": {"local": {"driver": "mysql"}}}`;
-      expect(() => parseConfig(rootPayload)).toThrow(UserError);
-      expect(() => parseConfig(rootPayload)).toThrow(`unknown field "${key}"`);
+      expect(parseError(rootPayload).message).toContain(
+        `unknown field "${key}"`,
+      );
 
       const connectionPayload = `{"connections": {"local": {"driver": "mysql", "${key}": 1}}}`;
-      expect(() => parseConfig(connectionPayload)).toThrow(UserError);
-      expect(() => parseConfig(connectionPayload)).toThrow(
+      expect(parseError(connectionPayload).message).toContain(
         `unknown field "connections.local.${key}"`,
       );
     }

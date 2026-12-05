@@ -13,7 +13,7 @@ function fuzzSnapshotHeader(line: string): void {
   }
 }
 
-function fuzzConnectionConfig(content: string): void {
+function fuzzProjectConfig(content: string): void {
   try {
     parseConfig(content);
   } catch (error) {
@@ -38,5 +38,5 @@ export function fuzz(data: Uint8Array): void {
     fuzzSnapshotHeader(text.slice(0, text.indexOf('\n')));
   }
 
-  fuzzConnectionConfig(text);
+  fuzzProjectConfig(text);
 }

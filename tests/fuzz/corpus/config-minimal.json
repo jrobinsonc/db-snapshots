@@ -1,0 +1,7 @@
+{
+  "connections": {
+    "local": {
+      "driver": "mysql"
+    }
+  }
+}

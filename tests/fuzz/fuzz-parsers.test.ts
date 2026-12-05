@@ -1,40 +1,37 @@
 import { describe, expect, spyOn, test } from 'bun:test';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import { fuzz } from '../../src/fuzz/fuzz-parsers';
 import { UserError } from '../../src/utils/exceptions';
 import * as loadConfigModule from '../../src/utils/load-config';
 
-describe('fuzz/fuzz-parsers', () => {
-  test('exercises valid Snapshot Header and Connection config inputs cleanly', () => {
-    const validInputs = [
-      '-- db-snapshots: driver=mysql connection=local created=2026-10-31T21:30:45Z',
-      '-- db-snapshots: driver=pgsql connection=staging created=2026-10-31T21:30:45Z\r\nSELECT 1;\r\n',
-      JSON.stringify({
-        $schema: './db-snapshots.schema.json',
-        default_connection: 'local',
-        storage: 'snapshots',
-        connections: {
-          local: {
-            driver: 'mysql',
-            host: '127.0.0.1',
-            port: 3306,
-            user: 'root',
-            password: '${DB_PASSWORD}',
-            database: 'app',
-          },
-        },
-      }),
-    ];
+const CORPUS_DIR = path.join(import.meta.dir, 'corpus');
+const OVERSIZED_INPUT_BYTES = 8192;
 
-    for (const input of validInputs) {
-      expect(() => fuzz(Buffer.from(input, 'utf8'))).not.toThrow();
+describe('fuzz/fuzz-parsers', () => {
+  test('exercises every shared seed corpus file and CRLF Snapshot Header cleanly', () => {
+    const entries = fs.readdirSync(CORPUS_DIR);
+    expect(entries.length).toBeGreaterThan(0);
+
+    for (const entry of entries) {
+      const content = fs.readFileSync(path.join(CORPUS_DIR, entry));
+      expect(() => fuzz(content)).not.toThrow();
     }
+
+    expect(() =>
+      fuzz(
+        Buffer.from(
+          '-- db-snapshots: driver=pgsql connection=staging created=2026-10-31T21:30:45Z\r\nSELECT 1;\r\n',
+        ),
+      ),
+    ).not.toThrow();
   });
 
   test('handles malformed, binary, and adversarial inputs without crashing', () => {
     const malformedInputs = [
       new Uint8Array(),
-      Buffer.from([0xff, 0xfe, 0x00, 0x80, 0xc3, 0x28]),
+      Buffer.from('\xff\xfe\0\x80\xc3(', 'binary'),
       Buffer.from(
         '\0\r\n-- db-snapshots: driver=mysql connection=\0 created=0\n',
       ),
@@ -46,7 +43,7 @@ describe('fuzz/fuzz-parsers', () => {
       Buffer.from(
         '{"connections":{"local":{"driver":"mysql","toString":"bad","port":true}}}',
       ),
-      Buffer.from('x'.repeat(8192)),
+      Buffer.from('x'.repeat(OVERSIZED_INPUT_BYTES)),
     ];
 
     for (const input of malformedInputs) {
