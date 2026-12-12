@@ -23,9 +23,38 @@ The project has no `lint`, `check` or `fmt` scripts in `package.json` on purpose
 ## Branching and releasing
 
 - `main` is the only release line; there are no maintenance branches.
-- A release is a `v*` tag on a commit on `main`. The tag must match `version` in `package.json`.
+- A release is a signed `v*` tag on a commit on `main`. The tag must match `version` in `package.json`.
 - A released tag is never moved or reused. Fix a bad release by releasing a new version.
 - Only repository admins can create, change or delete `v*` tags.
+
+### Pull requests and changesets
+
+- **User-facing PRs** (CLI commands, flags, behavior or configuration changes) update `README.md` and include a `.changeset/*.md` file (`bun x changeset`) summarizing the change for `CHANGELOG.md` and GitHub Release notes:
+  - `minor`: new features and `0.x` breaking changes
+  - `patch`: bug fixes and user-facing improvements
+  - `major`: breaking changes once at `1.0.0+`
+- **Internal PRs** (refactors, tests, CI/release tooling, ADRs and Dependabot updates) omit changesets.
+
+### Cutting a release
+
+Releases use a guided two-phase local workflow:
+
+1. **Prepare the Release PR** — from a clean, up-to-date `main` branch with `gh` authenticated (`gh auth status` or `GITHUB_TOKEN` set), run:
+
+   ```sh
+   bun run release:prepare
+   ```
+
+   This consumes pending `.changeset/*.md` files via `changeset version` (updating `package.json` and `CHANGELOG.md`), syncs the pinned `$schema` URL in `README.md`, runs `bun fmt`, `bun check`, `bun fmt --check` and `bun test`, pushes `release/vX.Y.Z`, and opens the Release PR against `main`.
+
+2. **Tag and publish** — once CI passes and the Release PR is merged into `main`, update `main` and cut the signed tag:
+
+   ```sh
+   git checkout main && git pull --ff-only
+   bun run release:tag
+   ```
+
+   After explicit `y/N` confirmation, this creates and pushes the signed `vX.Y.Z` tag (`git tag -s vX.Y.Z -m "vX.Y.Z"`), triggering `.github/workflows/release.yml` to verify the tag, run CI, compile `dist/dbs`, and publish the GitHub Release using the `## X.Y.Z` section from `CHANGELOG.md`.
 
 ## Project docs
 

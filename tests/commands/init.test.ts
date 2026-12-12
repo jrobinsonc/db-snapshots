@@ -7,11 +7,14 @@ import type { Question } from 'inquirer';
 
 import pkg from '../../package.json';
 import { createInit } from '../../src/commands/init';
+import { mysqlDriver } from '../../src/drivers/mysql';
 import { UserError } from '../../src/utils/exceptions';
 import { CONFIG_FILE_NAME } from '../../src/utils/find-config-file';
 import { loadConfig } from '../../src/utils/load-config';
+import { renderResult } from '../../src/utils/output';
 
 const ENTRYPOINT = path.join(import.meta.dir, '..', '..', 'index.ts');
+const DEFAULTS_EXTRA_FILE_FLAG = '--defaults-extra-file=';
 const PROMPT_TIMEOUT_MS = 5000;
 const PROMPT_POLL_INTERVAL_MS = 10;
 
@@ -137,33 +140,36 @@ describe('commands/init', () => {
     );
   });
 
-  test('a typed password is replaced by a ${VAR} reference and the user is advised to use .env', async () => {
+  test('a typed literal password is written directly and flagged for a warning', async () => {
     const { init } = setup({ ...ANSWERS, password: 's3cret!' });
 
     const result = await init({ args: new Map() });
 
-    const raw = fs.readFileSync(configPath(), 'utf8');
-
-    expect(raw).not.toContain('s3cret!');
     expect(loadConfig(configPath()).connections['local']?.password).toEqual(
-      '${DB_PASSWORD}',
+      's3cret!',
     );
     expect(result).toMatchObject({
       kind: 'init',
-      password_env_var: 'DB_PASSWORD',
+      has_literal_password: true,
     });
   });
 
-  test('a typed ${VAR} reference is kept as given', async () => {
-    const { init } = setup({ ...ANSWERS, password: '${MYSQL_PWD}' });
+  test.each(['${MYSQL_PWD}', '${MYSQL_PWD:-devpass}'])(
+    'a typed %s reference is kept as given without a warning',
+    async (password) => {
+      const { init } = setup({ ...ANSWERS, password });
 
-    const result = await init({ args: new Map() });
+      const result = await init({ args: new Map() });
 
-    expect(loadConfig(configPath()).connections['local']?.password).toEqual(
-      '${MYSQL_PWD}',
-    );
-    expect(result).toMatchObject({ kind: 'init', password_env_var: null });
-  });
+      expect(loadConfig(configPath()).connections['local']?.password).toEqual(
+        password,
+      );
+      expect(result).toMatchObject({
+        kind: 'init',
+        has_literal_password: false,
+      });
+    },
+  );
 
   test('it refuses, before prompting, when a config already exists', async () => {
     const existing = '{ "connections": { "keep": { "driver": "mysql" } } }';
@@ -193,11 +199,58 @@ describe('commands/init', () => {
       kind: 'init',
       config_file: configPath(),
       connection: 'local',
-      password_env_var: null,
+      has_literal_password: false,
     });
   });
 
-  test('CLI renders .env password advice when a literal password is entered', async () => {
+  test('init → loadConfig → mysqlDriver.withCredentials passes a typed literal password into the Driver options file', async () => {
+    const { init } = setup({ ...ANSWERS, password: 's3"cret!' });
+
+    const result = await init({ args: new Map() });
+
+    expect(result).toEqual({
+      kind: 'init',
+      config_file: configPath(),
+      connection: 'local',
+      has_literal_password: true,
+    });
+
+    if (result === undefined) {
+      throw new Error('Expected init to return a result');
+    }
+
+    const rendered = renderResult(result, false);
+
+    expect(rendered).toContain('.db-snapshots.json');
+    expect(rendered).toContain('version control');
+
+    const connection = loadConfig(configPath()).connections['local'];
+
+    if (connection === undefined) {
+      throw new Error('Expected local Connection in config');
+    }
+
+    expect(connection.password).toEqual('s3"cret!');
+
+    let optionsFileContent = '';
+
+    await mysqlDriver.withCredentials(connection, async (credentials) => {
+      const extraFileArg = credentials.args.find((arg) =>
+        arg.startsWith(DEFAULTS_EXTRA_FILE_FLAG),
+      );
+
+      if (extraFileArg === undefined) {
+        throw new Error('Expected --defaults-extra-file argument');
+      }
+
+      const filePath = extraFileArg.slice(DEFAULTS_EXTRA_FILE_FLAG.length);
+      optionsFileContent = fs.readFileSync(filePath, 'utf8');
+    });
+
+    expect(optionsFileContent).toEqual('[client]\npassword="s3\\"cret!"\n');
+  });
+
+  test('CLI writes a literal password directly and warns to keep .db-snapshots.json out of version control', async () => {
     let output = '';
     const decoder = new TextDecoder();
 
@@ -245,11 +298,10 @@ describe('commands/init', () => {
     expect(exitCode).toBe(0);
     expect(output).toContain(`Config written: ${configPath()}`);
     expect(output).toContain(
-      'The password was not written to the config. Add your password environment variable to .env and keep .env out of version control.',
+      'Warning: A literal password was written to .db-snapshots.json. Keep .db-snapshots.json out of version control.',
     );
-    expect(fs.readFileSync(configPath(), 'utf8')).not.toContain('s3cret!');
     expect(loadConfig(configPath()).connections['local']?.password).toEqual(
-      '${DB_PASSWORD}',
+      's3cret!',
     );
   });
 });

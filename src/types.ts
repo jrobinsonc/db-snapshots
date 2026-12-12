@@ -43,8 +43,8 @@ export interface InitResult {
   config_file: string;
   /** Name of the Connection that was written. */
   connection: string;
-  /** Env var the typed password must be put in, or null when none was typed. */
-  password_env_var: string | null;
+  /** True when a literal password was written into the config file. */
+  has_literal_password: boolean;
 }
 
 /** The outcome of `list`. */

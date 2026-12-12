@@ -173,17 +173,17 @@ export function renderResult(result: CommandResult, color: boolean): string {
         color,
       );
 
-      if (result.password_env_var === null) {
+      if (!result.has_literal_password) {
         return written;
       }
 
-      const advice = colorize(
-        'The password was not written to the config. Add your password environment variable to .env and keep .env out of version control.',
+      const warning = colorize(
+        'Warning: A literal password was written to .db-snapshots.json. Keep .db-snapshots.json out of version control.',
         'yellow',
         color,
       );
 
-      return `${written}\n${advice}`;
+      return `${written}\n${warning}`;
     }
     case 'list': {
       return renderSnapshotTable(result.snapshots);

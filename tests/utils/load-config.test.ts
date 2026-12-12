@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { UserError } from '../../src/utils/exceptions';
 import { CONFIG_FILE_NAME } from '../../src/utils/find-config-file';
-import { loadConfig } from '../../src/utils/load-config';
+import { loadConfig, parseConfig } from '../../src/utils/load-config';
 
 const LOCAL = { driver: 'mysql', database: 'app' } as const;
 
@@ -30,9 +30,9 @@ describe('utils/loadConfig', () => {
     return file;
   }
 
-  function loadError(content: unknown): UserError {
+  function configInvalidError(run: () => unknown): UserError {
     try {
-      loadConfig(writeConfig(content));
+      run();
     } catch (error) {
       expect(error).toBeInstanceOf(UserError);
       expect((error as UserError).code).toEqual('config_invalid');
@@ -40,7 +40,11 @@ describe('utils/loadConfig', () => {
       return error as UserError;
     }
 
-    throw new Error('expected loadConfig to throw');
+    throw new Error('expected config validation to throw');
+  }
+
+  function loadError(content: unknown): UserError {
+    return configInvalidError(() => loadConfig(writeConfig(content)));
   }
 
   test('it defaults storage to snapshots next to the config file', () => {
@@ -150,5 +154,30 @@ describe('utils/loadConfig', () => {
     const error = loadError('{ "connections": ');
 
     expect(error.message).toContain(CONFIG_FILE_NAME);
+  });
+
+  test('parseConfig validates raw JSON text and resolves storage without touching disk', () => {
+    const configPath = path.join(root, CONFIG_FILE_NAME);
+    const config = parseConfig(
+      JSON.stringify({ connections: { local: LOCAL } }),
+      configPath,
+    );
+
+    expect(config.storage).toEqual(path.join(root, 'snapshots'));
+    expect(config.connections).toEqual({ local: LOCAL });
+  });
+
+  test('it rejects Object.prototype property names at the root and on Connections', () => {
+    for (const key of ['__proto__', 'constructor', 'toString', 'valueOf']) {
+      const rootPayload = `{"${key}": 1, "connections": {"local": {"driver": "mysql"}}}`;
+      expect(
+        configInvalidError(() => parseConfig(rootPayload)).message,
+      ).toContain(`unknown field "${key}"`);
+
+      const connectionPayload = `{"connections": {"local": {"driver": "mysql", "${key}": 1}}}`;
+      expect(
+        configInvalidError(() => parseConfig(connectionPayload)).message,
+      ).toContain(`unknown field "connections.local.${key}"`);
+    }
   });
 });

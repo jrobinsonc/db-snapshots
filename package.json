@@ -22,7 +22,7 @@
     "framework-agnostic"
   ],
   "homepage": "https://github.com/jrobinsonc/db-snapshots/#readme",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "main": "index.ts",
   "license": "MIT",
   "author": "Jose Robinson <me@joserobinson.com> (https://joserobinson.com/)",
@@ -36,6 +36,8 @@
   },
   "scripts": {
     "build": "bun build --compile index.ts --outfile dist/dbs",
+    "release:prepare": "bun scripts/release-prepare.ts",
+    "release:tag": "bun scripts/release-tag.ts",
     "test": "bun test"
   },
   "bin": {
@@ -46,6 +48,8 @@
     "yargs": "^18.2.0"
   },
   "devDependencies": {
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.1.0",
     "@types/bun": "^1.4.5"
   },
   "engines": {

@@ -1,0 +1,15 @@
+{
+  "$schema": "./db-snapshots.schema.json",
+  "default_connection": "local",
+  "storage": "snapshots",
+  "connections": {
+    "local": {
+      "driver": "mysql",
+      "host": "127.0.0.1",
+      "port": 3306,
+      "user": "root",
+      "password": "${DB_PASSWORD}",
+      "database": "app"
+    }
+  }
+}

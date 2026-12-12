@@ -11,38 +11,36 @@ import type { Command } from '../types';
 /** The shipped schema, pinned to the release that wrote the config. */
 const SCHEMA_URL = `https://raw.githubusercontent.com/jrobinsonc/db-snapshots/v${pkg.version}/db-snapshots.schema.json`;
 
-/** The env var a typed password is moved to. */
-const PASSWORD_ENV_VAR = 'DB_PASSWORD';
-
 /** A whole-value `${VAR}` or `${VAR:-default}` reference. */
 const ENV_REFERENCE = /^\$\{[A-Za-z_]\w*(?::-[^}]*)?\}$/;
 
-/** What `init` writes for the password, and what the user must do about it. */
-interface PasswordReference {
+/** What `init` writes for the password, and whether it is a literal secret. */
+interface PasswordValue {
   /** The config value; undefined to omit the field. */
   value: string | undefined;
-  /** The env var the user must set, or null when no literal was typed. */
-  envVar: string | null;
+  /** True when a literal password (not empty and not a `${VAR}` reference) is written. */
+  isLiteral: boolean;
 }
 
 /**
- * Decides what goes in the config for a typed password. A literal password is
- * never written: it is replaced by a reference to {@link PASSWORD_ENV_VAR}.
+ * Decides what goes in the config for a typed password. Empty input omits the
+ * field, whole-value `${VAR}` / `${VAR:-default}` references pass through
+ * without warning, and any other value is written as a literal password.
  *
  * @param typed - What the user typed at the password prompt.
- * @returns The value to write (undefined to omit the field) and the env var
- *   the user must set, or null when no literal password was typed.
+ * @returns The value to write (undefined to omit the field) and whether it is
+ *   a literal password.
  */
-function toPasswordReference(typed: string): PasswordReference {
+function classifyPassword(typed: string): PasswordValue {
   if (typed === '') {
-    return { value: undefined, envVar: null };
+    return { value: undefined, isLiteral: false };
   }
 
   if (ENV_REFERENCE.test(typed)) {
-    return { value: typed, envVar: null };
+    return { value: typed, isLiteral: false };
   }
 
-  return { value: `\${${PASSWORD_ENV_VAR}}`, envVar: PASSWORD_ENV_VAR };
+  return { value: typed, isLiteral: true };
 }
 
 /**
@@ -141,7 +139,7 @@ export function createInit(deps: InitDeps): Command {
     ]);
 
     // The password is kept as typed: surrounding spaces may be part of it.
-    const password = toPasswordReference(answers.password);
+    const password = classifyPassword(answers.password);
     const name = answers.name.trim();
 
     const connection: ConnectionConfig = {
@@ -175,7 +173,7 @@ export function createInit(deps: InitDeps): Command {
       kind: 'init',
       config_file: configPath,
       connection: name,
-      password_env_var: password.envVar,
+      has_literal_password: password.isLiteral,
     };
   };
 }
