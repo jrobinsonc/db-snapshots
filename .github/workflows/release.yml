@@ -62,6 +62,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+    env:
+      TARGETS: linux-x64 linux-arm64 darwin-x64 darwin-arm64
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,20 +73,40 @@ jobs:
       - name: Setup Bun and install dependencies
         uses: ./.github/actions/setup-bun
 
-      - name: Build binary
-        run: bun run build
+      - name: Build binaries
+        run: |
+          mkdir -p dist
+          for target in $TARGETS; do
+            bun build --compile --target="bun-$target" index.ts --outfile "dist/dbs-$target"
+          done
 
-      - name: Verify compiled binary
+      - name: Verify compiled binaries
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          binary_version=$(./dist/dbs --version)
+          for target in $TARGETS; do
+            if [ ! -s "dist/dbs-$target" ]; then
+              echo "::error::Missing or empty binary dist/dbs-$target"
+              exit 1
+            fi
+          done
+          binary_version=$(./dist/dbs-linux-x64 --version)
           expected_version="${TAG#v}"
           if [ "$binary_version" != "$expected_version" ]; then
             echo "::error::Compiled binary version '$binary_version' does not match tag '$TAG'"
             exit 1
           fi
-          ./dist/dbs --help >/dev/null
+          ./dist/dbs-linux-x64 --help >/dev/null
+
+      - name: Generate checksums
+        run: |
+          cd dist
+          assets=()
+          for target in $TARGETS; do
+            assets+=("dbs-$target")
+          done
+          sha256sum "${assets[@]}" > checksums.txt
+          sha256sum -c checksums.txt
 
       - name: Extract release notes from CHANGELOG.md
         env:
@@ -105,7 +127,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" dist/dbs \
+          assets=()
+          for target in $TARGETS; do
+            assets+=("dist/dbs-$target")
+          done
+          gh release create "$TAG" \
+            "${assets[@]}" \
+            dist/checksums.txt \
             --repo "$GITHUB_REPOSITORY" \
             --title "$TAG" \
             --notes-file "$RUNNER_TEMP/release-notes.md" \
