@@ -11,6 +11,9 @@ const CLI_ROOT_ARG_INDEX = 2;
 const SCHEMA_URL_PATTERN =
   /https:\/\/raw\.githubusercontent\.com\/jrobinsonc\/db-snapshots\/v[^/\s"]+\/db-snapshots\.schema\.json/g;
 
+const LATEST_RELEASE_LINK_PATTERN =
+  /\[v[^\]\s]+ README\]\(https:\/\/github\.com\/jrobinsonc\/db-snapshots\/blob\/v[^/\s)]+\/README\.md\)/g;
+
 /**
  * Builds the pinned JSON Schema URL for a release version.
  *
@@ -19,6 +22,16 @@ const SCHEMA_URL_PATTERN =
  */
 export function buildSchemaUrl(version: string): string {
   return `https://raw.githubusercontent.com/jrobinsonc/db-snapshots/v${version}/db-snapshots.schema.json`;
+}
+
+/**
+ * Builds the Markdown link to the tagged `README.md` for a release version.
+ *
+ * @param version - SemVer string from `package.json` (without leading `v`).
+ * @returns Markdown link `[v<version> README](.../blob/v<version>/README.md)`.
+ */
+function buildLatestReleaseLink(version: string): string {
+  return `[v${version} README](https://github.com/jrobinsonc/db-snapshots/blob/v${version}/README.md)`;
 }
 
 /**
@@ -32,11 +45,24 @@ export function extractReadmeSchemaUrls(readmeContent: string): string[] {
 }
 
 /**
+ * Extracts every latest-release tagged `README.md` Markdown link found in `README.md`.
+ *
+ * @param readmeContent - Contents of `README.md`.
+ * @returns Matching `[vX.Y.Z README](...)` Markdown links in document order.
+ */
+export function extractReadmeLatestReleaseLinks(
+  readmeContent: string,
+): string[] {
+  return readmeContent.match(LATEST_RELEASE_LINK_PATTERN) ?? [];
+}
+
+/**
  * Reads `version` from `<rootDir>/package.json` and updates the pinned
- * `$schema` URL in `<rootDir>/README.md` to `v<version>`.
+ * `$schema` URL and latest-release `README.md` link in `<rootDir>/README.md`
+ * to `v<version>`.
  *
  * @param rootDir - Repository root directory containing `package.json` and `README.md`.
- * @throws {Error} When `package.json` has no `version` or `README.md` lacks the `$schema` URL pattern.
+ * @throws {Error} When `package.json` has no `version` or `README.md` lacks either expected pattern.
  */
 export function syncVersion(rootDir: string = DEFAULT_ROOT_DIR): void {
   const readmePath = path.join(rootDir, 'README.md');
@@ -49,10 +75,15 @@ export function syncVersion(rootDir: string = DEFAULT_ROOT_DIR): void {
     );
   }
 
-  const updated = readme.replaceAll(
-    SCHEMA_URL_PATTERN,
-    buildSchemaUrl(version),
-  );
+  if (extractReadmeLatestReleaseLinks(readme).length === 0) {
+    throw new Error(
+      `Expected latest-release README link pattern was not found in ${readmePath}.`,
+    );
+  }
+
+  const updated = readme
+    .replaceAll(SCHEMA_URL_PATTERN, buildSchemaUrl(version))
+    .replaceAll(LATEST_RELEASE_LINK_PATTERN, buildLatestReleaseLink(version));
 
   if (updated !== readme) {
     fs.writeFileSync(readmePath, updated);

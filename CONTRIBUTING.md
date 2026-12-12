@@ -45,7 +45,7 @@ Releases use a guided two-phase local workflow:
    bun run release:prepare
    ```
 
-   This consumes pending `.changeset/*.md` files via `changeset version` (updating `package.json` and `CHANGELOG.md`), syncs the pinned `$schema` URL in `README.md`, runs `bun fmt`, `bun check`, `bun fmt --check` and `bun test`, pushes `release/vX.Y.Z`, and opens the Release PR against `main`.
+   This consumes pending `.changeset/*.md` files via `changeset version` (updating `package.json` and `CHANGELOG.md`), syncs the pinned `$schema` URL and latest-release README link in `README.md`, runs `bun fmt`, `bun check`, `bun fmt --check` and `bun test`, pushes `release/vX.Y.Z`, and opens the Release PR against `main`.
 
 2. **Tag and publish** — once CI passes and the Release PR is merged into `main`, update `main` and cut the signed tag:
 

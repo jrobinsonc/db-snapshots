@@ -11,6 +11,8 @@
 
 Take a snapshot before running migrations, switching branches, or testing queries, and load it back with a single command whenever you need a clean slate.
 
+_Viewing the `main` branch? Docs here may include unreleased changes — see the [v0.1.1 README](https://github.com/jrobinsonc/db-snapshots/blob/v0.1.1/README.md) for the latest release._
+
 > [!WARNING]
 > This tool is in an early stage and may still have bugs or breaking changes. Use it with care, especially on databases with data you can't afford to lose.
 
