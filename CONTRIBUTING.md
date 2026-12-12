@@ -54,7 +54,7 @@ Releases use a guided two-phase local workflow:
    bun run release:tag
    ```
 
-   After explicit `y/N` confirmation, this creates and pushes the signed `vX.Y.Z` tag (`git tag -s vX.Y.Z -m "vX.Y.Z"`), triggering `.github/workflows/release.yml` to verify the tag, run CI, compile `dist/dbs`, and publish the GitHub Release using the `## X.Y.Z` section from `CHANGELOG.md`.
+   After explicit `y/N` confirmation, this creates and pushes the signed `vX.Y.Z` tag (`git tag -s vX.Y.Z -m "vX.Y.Z"`), triggering `.github/workflows/release.yml` to verify the tag, run CI, compile `dbs-<os>-<arch>` binaries for `linux-x64`, `linux-arm64`, `darwin-x64` and `darwin-arm64` plus `checksums.txt`, and publish them in the GitHub Release using the `## X.Y.Z` section from `CHANGELOG.md`.
 
 ## Project docs
 
