@@ -44,7 +44,7 @@
     "dbs": "./index.ts"
   },
   "dependencies": {
-    "inquirer": "^15.0.0",
+    "inquirer": "^16.0.0",
     "yargs": "^18.2.0"
   },
   "devDependencies": {
