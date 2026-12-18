@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "inquirer": "^15.0.0",
-    "yargs": "^18.2.0"
+    "yargs": "^18.2.1"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
