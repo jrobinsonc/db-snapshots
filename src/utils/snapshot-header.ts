@@ -122,7 +122,7 @@ export async function writeSnapshotFile(
   const sink = Bun.file(file).writer();
 
   try {
-    sink.write(`${formatSnapshotHeader(header)}\n`);
+    await sink.write(`${formatSnapshotHeader(header)}\n`);
     await sink.flush();
 
     for await (const chunk of output) {

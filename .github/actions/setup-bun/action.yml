@@ -5,7 +5,7 @@ runs:
   using: composite
   steps:
     # Test and build on the minimum Bun version the package supports, taken from
-    # the `engines.bun` range in package.json (e.g. ">=1.4.4" -> "1.4.4").
+    # the `engines.bun` range in package.json (e.g. ">=1.5.0" -> "1.5.0").
     - name: Resolve minimum Bun version
       id: bun-version
       shell: bash
