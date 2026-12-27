@@ -6,6 +6,7 @@ import path from 'node:path';
 import { UserError } from '../../src/utils/exceptions';
 import { CONFIG_FILE_NAME } from '../../src/utils/find-config-file';
 import { loadConfig, parseConfig } from '../../src/utils/load-config';
+
 const LOCAL = { driver: 'mysql', database: 'app' } as const;
 
 describe('utils/loadConfig', () => {
@@ -173,6 +174,7 @@ describe('utils/loadConfig', () => {
       expect(
         configInvalidError(() => parseConfig(rootPayload)).message,
       ).toContain(`unknown field "${key}"`);
+
       const connectionPayload = `{"connections": {"local": {"driver": "mysql", "${key}": 1}}}`;
 
       expect(

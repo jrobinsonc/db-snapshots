@@ -17,6 +17,7 @@ import type { ProcessRunner } from '../../src/utils/process-runner';
 import { createPrompter } from '../../src/utils/prompt';
 import type { confirm as promptConfirm } from '../../src/utils/prompt';
 import { parseSnapshotHeader } from '../../src/utils/snapshot-header';
+
 const ENTRYPOINT = path.join(import.meta.dir, '..', '..', 'index.ts');
 const EXIT_INTERRUPTED = 130;
 const PARTIAL_WAIT_TIMEOUT_MS = 5000;
@@ -27,6 +28,7 @@ const NOW = new Date(2026, 9, 31, 21, 30, 0);
 function streamOf(text: string): ReadableStream<Uint8Array> {
   return new Response(text).body as ReadableStream<Uint8Array>;
 }
+
 const unused = (): never => {
   throw new Error('not used by create');
 };
@@ -146,6 +148,7 @@ describe('commands/create', () => {
     extension: '.sql' | '.sql.gz' = '.sql',
   ): string {
     fs.mkdirSync(storage, { recursive: true });
+
     const file = path.join(storage, `${name}${extension}`);
 
     fs.writeFileSync(file, content);
@@ -246,6 +249,7 @@ describe('commands/create', () => {
         },
       }),
     );
+
     const { create, asked, dumps } = createHarness({ root });
     const result = await invoke(create);
 
@@ -271,6 +275,7 @@ describe('commands/create', () => {
         },
       }),
     );
+
     const { create, asked, dumps } = createHarness({
       root,
       ask: async () => ({ name: 'analytics' }),
@@ -392,6 +397,7 @@ describe('commands/create', () => {
     expect(declined.dumps).toHaveLength(0);
     expect(fs.readFileSync(gzFile, 'utf8')).toBe('OLD GZ DUMP\n');
     expect(fs.existsSync(sqlFile)).toBe(false);
+
     const confirmed = createHarness({
       root,
       dumpBody: 'NEW DUMP\n',
@@ -493,6 +499,7 @@ describe('commands/create', () => {
 
   test('fails on a missing project config before the dump binary is checked', async () => {
     fs.rmSync(path.join(root, CONFIG_FILE_NAME));
+
     const { create, preflights, dumps } = createHarness({ root });
     const error = await invoke(create, 'baseline').catch(
       (caught: unknown) => caught,
@@ -666,6 +673,7 @@ describe('commands/create', () => {
       ].join('\n'),
       { mode: 0o755 },
     );
+
     const proc = Bun.spawn(['bun', ENTRYPOINT, 'create', 'baseline'], {
       cwd: root,
       stdin: 'ignore',
@@ -689,6 +697,7 @@ describe('commands/create', () => {
     expect(fs.existsSync(finalFile)).toBe(false);
 
     proc.kill('SIGINT');
+
     const exitCode = await proc.exited;
 
     expect(exitCode).toBe(EXIT_INTERRUPTED);
@@ -717,6 +726,7 @@ describe('commands/create', () => {
       ].join('\n'),
       { mode: 0o755 },
     );
+
     const result = Bun.spawnSync(['bun', ENTRYPOINT, 'create', 'baseline'], {
       cwd: root,
       stdin: 'ignore',
@@ -755,6 +765,7 @@ describe('commands/create', () => {
         ].join('\n'),
         { mode: 0o755 },
       );
+
       const result = Bun.spawnSync(['bun', ENTRYPOINT, 'create', 'baseline'], {
         cwd: root,
         stdin: 'ignore',

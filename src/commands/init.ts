@@ -7,6 +7,7 @@ import { CONFIG_FILE_NAME } from '../utils/find-config-file';
 import type { ConnectionConfig } from '../utils/load-config';
 import { ask as promptAsk } from '../utils/prompt';
 import type { Command } from '../types';
+
 /** The shipped schema, pinned to the release that wrote the config. */
 const SCHEMA_URL = `https://raw.githubusercontent.com/jrobinsonc/db-snapshots/v${pkg.version}/db-snapshots.schema.json`;
 /** A whole-value `${VAR}` or `${VAR:-default}` reference. */
@@ -92,6 +93,7 @@ export function createInit(deps: InitDeps): Command {
     if (fs.existsSync(configPath)) {
       throw configExists(configPath);
     }
+
     const answers = await deps.ask<Answers>([
       {
         type: 'input',

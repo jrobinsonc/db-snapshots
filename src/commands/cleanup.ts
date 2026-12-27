@@ -4,6 +4,7 @@ import type { Command, Snapshot } from '../types';
 import { findConfigFile } from '../utils/find-config-file';
 import { loadConfig } from '../utils/load-config';
 import { listSnapshots } from '../utils/snapshot-repository';
+
 const DEFAULT_KEEP = 2;
 const AUTOMATIC_TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$/;
 
@@ -23,6 +24,7 @@ function isAutomaticSnapshot(snapshot: Snapshot): boolean {
   if (snapshot.connection === null) {
     return false;
   }
+
   const prefix = `${snapshot.connection}_`;
 
   return (
@@ -49,6 +51,7 @@ export function createCleanup(deps: CleanupDeps): Command {
       if (snapshot.connection === null || !isAutomaticSnapshot(snapshot)) {
         continue;
       }
+
       const retained = retainedByConnection.get(snapshot.connection) ?? [];
 
       if (retained.length < DEFAULT_KEEP) {

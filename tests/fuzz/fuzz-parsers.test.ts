@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fuzz } from '../../src/fuzz/fuzz-parsers';
 import { UserError } from '../../src/utils/exceptions';
 import * as loadConfigModule from '../../src/utils/load-config';
+
 const CORPUS_DIR = path.join(import.meta.dir, 'corpus');
 const OVERSIZED_INPUT_BYTES = 8192;
 

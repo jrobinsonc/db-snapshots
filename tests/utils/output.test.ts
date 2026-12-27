@@ -14,6 +14,7 @@ import {
   renderResult,
 } from '../../src/utils/output';
 import type { Snapshot } from '../../src/types';
+
 const snapshot: Snapshot = {
   name: 'baseline',
   file: '/tmp/baseline.sql',
@@ -121,6 +122,7 @@ describe('renderResult', () => {
     expect(plain).toStartWith('Config written: /app/.db-snapshots.json\n');
     expect(plainWarning).toContain('.db-snapshots.json');
     expect(plainWarning).toContain('version control');
+
     const colored = renderResult(result, true);
     const [, warningLine = ''] = colored.split('\n');
     const yellowAnsi = Bun.color('yellow', 'ansi');

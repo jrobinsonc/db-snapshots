@@ -94,6 +94,7 @@ export function createRunner(deps: RunnerDeps): ProcessRunner {
 
         throw error;
       }
+
       const consumeStdout =
         options.stdout && proc.stdout instanceof ReadableStream
           ? options.stdout(proc.stdout)

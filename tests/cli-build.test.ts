@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { join } from 'node:path';
 import pkg from '../package.json';
 import { listCommands } from '../src/commands';
+
 const ROOT_DIR = join(import.meta.dir, '..');
 const DIST_DIR = join(ROOT_DIR, 'dist');
 const BINARY_PATH = join(DIST_DIR, 'dbs');
@@ -26,6 +27,7 @@ describe('compiled dbs binary (bun run build)', () => {
 
   beforeAll(() => {
     distExistedBefore = fs.existsSync(DIST_DIR);
+
     const build = Bun.spawnSync(['bun', 'run', 'build'], {
       cwd: ROOT_DIR,
       stdin: 'ignore',

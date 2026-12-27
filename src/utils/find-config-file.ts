@@ -30,6 +30,7 @@ export function findConfigFile(startDir: string = process.cwd()): string {
     if (isFile(candidate)) {
       return candidate;
     }
+
     const parent = path.dirname(current);
 
     if (parent === current) {

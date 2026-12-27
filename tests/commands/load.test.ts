@@ -13,6 +13,7 @@ import { UserError } from '../../src/utils/exceptions';
 import { CONFIG_FILE_NAME } from '../../src/utils/find-config-file';
 import type { ProcessRunner, RunOptions } from '../../src/utils/process-runner';
 import { formatSnapshotHeader } from '../../src/utils/snapshot-header';
+
 const ENTRYPOINT = path.join(import.meta.dir, '..', '..', 'index.ts');
 
 interface HarnessOptions {
@@ -55,6 +56,7 @@ describe('commands/load', () => {
     header?: { driver: string; connection: string; created: string },
   ): string {
     fs.mkdirSync(storage, { recursive: true });
+
     const file = path.join(storage, `${name}.sql`);
     const content = header
       ? `${formatSnapshotHeader({
@@ -84,6 +86,7 @@ describe('commands/load', () => {
         if (harnessOptions.onRun) {
           await harnessOptions.onRun(command, options);
         }
+
         const stdinWasStream = options.stdin instanceof ReadableStream;
         const stdinText =
           options.stdin === undefined
@@ -158,6 +161,7 @@ describe('commands/load', () => {
         connection: 'analytics',
         created: '2026-10-31T12:00:00Z',
       });
+
       const { load, preflights, runs, dropAllCalls, loadCalls, asked } =
         createHarness();
       const error = await expectDriverMismatch(() =>
@@ -182,6 +186,7 @@ describe('commands/load', () => {
       connection: 'analytics',
       created: '2026-10-31T12:00:00Z',
     });
+
     const { load, preflights, runs, dropAllCalls, loadCalls, asked } =
       createHarness({
         ask: async (questions) => {
@@ -209,6 +214,7 @@ describe('commands/load', () => {
       connection: 'analytics',
       created: '2026-10-31T12:00:00Z',
     });
+
     const { load, preflights, runs, dropAllCalls, loadCalls, asked } =
       createHarness();
     const error = await expectDriverMismatch(() =>
@@ -234,6 +240,7 @@ describe('commands/load', () => {
       connection: 'analytics',
       created: '2026-10-31T12:00:00Z',
     });
+
     const result = Bun.spawnSync(
       ['bun', ENTRYPOINT, 'load', 'pg_snapshot', '--force'],
       {
@@ -254,6 +261,7 @@ describe('commands/load', () => {
       connection: 'analytics',
       created: '2026-10-31T12:00:00Z',
     });
+
     const result = Bun.spawnSync(['bun', ENTRYPOINT, 'load', 'pg_backup'], {
       cwd: root,
       stdin: 'ignore',
@@ -275,6 +283,7 @@ describe('commands/load', () => {
       connection: 'mariadb_local',
       created: '2026-10-31T12:00:00Z',
     });
+
     const { load, preflights, runs, dropAllCalls, loadCalls } = createHarness();
     const result = (await load({
       args: new Map<string | number, unknown>([[0, 'mariadb_dump']]),
@@ -301,6 +310,7 @@ describe('commands/load', () => {
     const sql = 'CREATE TABLE legacy (id INT);\n';
 
     writeSnapshot('foreign_headerless', sql);
+
     const { load, preflights, runs, dropAllCalls, loadCalls } = createHarness();
     const result = (await load({
       args: new Map<string | number, unknown>([[0, 'foreign_headerless']]),
@@ -334,6 +344,7 @@ describe('commands/load', () => {
       connection: 'staging',
       created: '2026-10-31T21:30:00Z',
     });
+
     const { load, asked, runs } = createHarness();
     const result = (await load({
       args: new Map([[0, 'baseline']]),
@@ -363,6 +374,7 @@ describe('commands/load', () => {
       connection: 'analytics',
       created: '2026-10-31T21:30:00Z',
     });
+
     const { load, asked, runs } = createHarness({
       ask: async () => ({ name: 'analytics' }),
     });
@@ -391,6 +403,7 @@ describe('commands/load', () => {
       connection: 'local',
       created: '2026-10-31T21:30:00Z',
     });
+
     const { load, preflights, runs, dropAllCalls, loadCalls } = createHarness({
       tablesOutput: 'active_users\tVIEW\nusers\tBASE TABLE\n',
     });
@@ -402,6 +415,7 @@ describe('commands/load', () => {
     expect(dropAllCalls).toHaveLength(1);
     expect(loadCalls).toHaveLength(1);
     expect(runs).toHaveLength(2);
+
     const [dropQueryRun, loadRun] = runs;
 
     expect(
@@ -440,6 +454,7 @@ describe('commands/load', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
+
     let offeredNames: string[] = [];
     let filteredByInquirer: string[] = [];
     let filteredByLegacy: string[] = [];
@@ -448,6 +463,7 @@ describe('commands/load', () => {
       tablesOutput: '',
       ask: async ([question]) => {
         defaultChoice = question?.default as Snapshot | undefined;
+
         const all = (await question?.source?.(undefined)) as SearchChoice[];
         const inquirerFiltered = (await question?.source?.(
           'old',
@@ -485,6 +501,7 @@ describe('commands/load', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
+
     const { load, asked, progressMessages, runs } = createHarness();
     const result = (await load({
       args: new Map([[0, 'app']]),
@@ -507,6 +524,7 @@ describe('commands/load', () => {
       connection: 'local',
       created: '2026-10-31T21:30:00Z',
     });
+
     const { load, asked, progressMessages, runs } = createHarness();
     const result = (await load({
       args: new Map([[0, '2026-10-31']]),
@@ -537,12 +555,14 @@ describe('commands/load', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
+
     let offeredNames: string[] = [];
     let filteredNames: string[] = [];
     let defaultChoice: Snapshot | undefined;
     const { load, runs } = createHarness({
       ask: async ([question]) => {
         defaultChoice = question?.default as Snapshot | undefined;
+
         const all = (await question?.source?.(undefined)) as SearchChoice[];
         const filtered = (await question?.source?.('10-30')) as SearchChoice[];
 
@@ -577,6 +597,7 @@ describe('commands/load', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
+
     const { load, preflights, runs } = createHarness({
       ask: () => {
         throw new UserError(
@@ -604,6 +625,7 @@ describe('commands/load', () => {
   test('rethrows unexpected prompt errors during ambiguous snapshot resolution', async () => {
     writeSnapshot('local_one', 'SELECT 1;\n');
     writeSnapshot('local_two', 'SELECT 2;\n');
+
     const failure = new Error('terminal broken');
     const { load } = createHarness({
       ask: () => {
@@ -628,6 +650,7 @@ describe('commands/load', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
+
     const ambiguous = Bun.spawnSync(['bun', ENTRYPOINT, 'load', 'local'], {
       cwd: root,
       stdin: 'ignore',
@@ -637,6 +660,7 @@ describe('commands/load', () => {
     expect(ambiguous.stdout.toString()).toBe('');
     expect(ambiguous.stderr.toString()).toContain('local_newer');
     expect(ambiguous.stderr.toString()).toContain('local_older');
+
     const missingName = Bun.spawnSync(['bun', ENTRYPOINT, 'load'], {
       cwd: root,
       stdin: 'ignore',
@@ -658,6 +682,7 @@ describe('commands/load', () => {
     expect((missingNamed as UserError).code).toBe('snapshot_not_found');
 
     writeSnapshot('baseline', 'SELECT 1;\n');
+
     const missingEmpty = await load({
       args: new Map([[0, '']]),
     }).catch((caught: unknown) => caught);
@@ -666,6 +691,7 @@ describe('commands/load', () => {
     expect((missingEmpty as UserError).code).toBe('snapshot_not_found');
 
     fs.rmSync(storage, { recursive: true, force: true });
+
     const missingAny = await load({ args: new Map() }).catch(
       (caught: unknown) => caught,
     );
@@ -681,6 +707,7 @@ describe('commands/load', () => {
       connection: 'local',
       created: '2026-10-31T21:30:00Z',
     });
+
     const { load, runs } = createHarness({
       onPreflight: (binary) => {
         throw new UserError(`Missing ${binary}`, 'missing_binary');
@@ -701,6 +728,7 @@ describe('commands/load', () => {
       connection: 'local',
       created: '2026-10-31T21:30:00Z',
     });
+
     const dropFailure = createHarness({
       onRun: () => {
         throw new UserError('mysql failed: unknown database', 'client_failed');
@@ -716,6 +744,7 @@ describe('commands/load', () => {
     expect((dropError as UserError).message).toContain('local');
     expect((dropError as UserError).message).toContain('partially loaded');
     expect((dropError as UserError).message).toContain('unknown database');
+
     let canceledStream = false;
     const loadFailure = createHarness({
       tablesOutput: 'users\tBASE TABLE\n',
@@ -735,6 +764,7 @@ describe('commands/load', () => {
     expect(loadError).toBeInstanceOf(UserError);
     expect((loadError as UserError).code).toBe('client_failed');
     expect((loadError as UserError).message).toContain('syntax error');
+
     const unexpected = new Error('disk failure');
     const unexpectedFailure = createHarness({
       onRun: () => {

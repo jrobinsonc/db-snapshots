@@ -25,6 +25,7 @@ describe('release-prepare', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbs-release-prepare-'));
 
     tempDirs.push(dir);
+
     const version = options?.version ?? '0.1.0';
 
     fs.writeFileSync(
@@ -40,6 +41,7 @@ describe('release-prepare', () => {
       path.join(dir, '.changeset', 'config.json'),
       '{"baseBranch": "main"}\n',
     );
+
     const changesets = options?.changesets ?? {
       'cool-feature.md':
         "---\n'@jrobinsonc/db-snapshots': minor\n---\n\nAdd feature.\n",
@@ -218,6 +220,7 @@ describe('release-prepare', () => {
       },
       exec: (command, options): ExecResult => {
         calls.push({ command, options });
+
         const cmd = command.join(' ');
 
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
@@ -264,10 +267,12 @@ describe('release-prepare', () => {
     };
 
     await runReleasePrepare(deps);
+
     const commandStrings = calls.map((c) => c.command.join(' '));
 
     expect(commandStrings).toContain('git fetch origin main');
     expect(commandStrings).toContain('gh auth token');
+
     const versionIdx = commandStrings.indexOf('bun x changeset version');
     const syncIdx = commandStrings.indexOf('bun scripts/sync-version.ts');
     const fmtIdx = commandStrings.indexOf('bun fmt');
@@ -307,6 +312,7 @@ describe('release-prepare', () => {
     expect(prCall?.command).toContain('main');
     expect(prCall?.command).toContain('--head');
     expect(prCall?.command).toContain('release/v0.2.0');
+
     const printed = outputChunks.join('');
 
     expect(printed).toContain(
@@ -325,6 +331,7 @@ describe('release-prepare', () => {
       writeStdout: () => {},
       exec: (command, options) => {
         calls.push({ command, options });
+
         const cmd = command.join(' ');
 
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
@@ -355,6 +362,7 @@ describe('release-prepare', () => {
     };
 
     await expect(runReleasePrepare(deps)).rejects.toThrow(/bun test/);
+
     const commandStrings = calls.map((c) => c.command.join(' '));
 
     expect(commandStrings).not.toContain('gh auth token');

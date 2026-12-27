@@ -8,6 +8,7 @@ import {
   extractReadmeSchemaUrls,
   syncVersion,
 } from '../scripts/sync-version';
+
 const ROOT_DIR = path.join(import.meta.dir, '..');
 const SCRIPT_PATH = path.join(ROOT_DIR, 'scripts', 'sync-version.ts');
 
@@ -71,6 +72,7 @@ describe('version sync and README version parity', () => {
     );
 
     syncVersion(dir);
+
     const updated = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
 
     expect(updated).toContain(
@@ -130,6 +132,7 @@ describe('version sync and README version parity', () => {
 
     expect(missingSchemaRun.exitCode).not.toBe(0);
     expect(missingSchemaRun.stderr.toString()).toContain('$schema');
+
     const missingReleaseLinkDir = makeTempRepo(
       '0.2.0',
       '{"$schema": "https://raw.githubusercontent.com/jrobinsonc/db-snapshots/v0.1.0/db-snapshots.schema.json"}\n',
@@ -143,6 +146,7 @@ describe('version sync and README version parity', () => {
     expect(missingReleaseLinkRun.stderr.toString()).toContain(
       'latest-release README link',
     );
+
     const validDir = makeTempRepo(
       '1.2.3',
       [
@@ -156,6 +160,7 @@ describe('version sync and README version parity', () => {
     });
 
     expect(validRun.exitCode).toBe(0);
+
     const syncedReadme = fs.readFileSync(
       path.join(validDir, 'README.md'),
       'utf8',

@@ -148,10 +148,12 @@ describe('utils/snapshot-header', () => {
 
     fs.writeFileSync(emptyFile, '');
     expect(await readSnapshotHeader(emptyFile)).toBeUndefined();
+
     const singleLineNoNewline = path.join(storage, 'single-line.sql');
 
     fs.writeFileSync(singleLineNoNewline, 'SELECT 1;');
     expect(await readSnapshotHeader(singleLineNoNewline)).toBeUndefined();
+
     const foreignSql = path.join(storage, 'foreign.sql');
 
     fs.writeFileSync(
@@ -159,6 +161,7 @@ describe('utils/snapshot-header', () => {
       '-- Foreign SQL comment\n-- db-snapshots: driver=mysql connection=local created=2026-10-31T21:30:45Z\nCREATE TABLE users (id INT);\n',
     );
     expect(await readSnapshotHeader(foreignSql)).toBeUndefined();
+
     const malformedTimestamp = path.join(storage, 'malformed.sql');
 
     fs.writeFileSync(
@@ -193,6 +196,7 @@ describe('utils/snapshot-header', () => {
       connection: 'local',
       created: new Date('2026-10-31T21:30:45.000Z'),
     });
+
     const crlfFile = path.join(storage, 'crlf.sql');
 
     fs.writeFileSync(
@@ -204,6 +208,7 @@ describe('utils/snapshot-header', () => {
       connection: 'main',
       created: new Date('2026-10-31T21:30:45.000Z'),
     });
+
     const headerOnlyFile = path.join(storage, 'header-only.sql');
 
     fs.writeFileSync(
@@ -225,6 +230,7 @@ describe('utils/snapshot-header', () => {
     const exactBoundLine = `${prefix}${exactBoundConnection}${suffix}`;
 
     expect(Buffer.byteLength(exactBoundLine, 'utf8')).toBe(4096);
+
     const exactBoundFile = path.join(storage, 'exact-4096.sql');
 
     fs.writeFileSync(exactBoundFile, `${exactBoundLine}\nSELECT 1;\n`);
@@ -233,10 +239,12 @@ describe('utils/snapshot-header', () => {
       connection: exactBoundConnection,
       created: new Date('2026-10-31T21:30:45.000Z'),
     });
+
     const overBoundConnection = 'c'.repeat(maxConnectionLength + 1);
     const overBoundLine = `${prefix}${overBoundConnection}${suffix}`;
 
     expect(Buffer.byteLength(overBoundLine, 'utf8')).toBe(4097);
+
     const overBoundFile = path.join(storage, 'over-4096.sql');
 
     fs.writeFileSync(overBoundFile, `${overBoundLine}\nSELECT 1;\n`);

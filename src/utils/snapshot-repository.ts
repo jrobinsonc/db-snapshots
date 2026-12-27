@@ -6,6 +6,7 @@ import { UserError } from './exceptions';
 import { progress as defaultProgress } from './output';
 import { ask as promptAsk } from './prompt';
 import { readSnapshotHeader } from './snapshot-header';
+
 const SNAPSHOT_EXTENSION = '.sql';
 
 export interface SnapshotResolverDeps {
@@ -68,6 +69,7 @@ async function readSnapshot(
   if (name === undefined) {
     return;
   }
+
   const path = join(storage, entry);
   const stats = statSync(path);
 
@@ -190,11 +192,13 @@ export function createSnapshotResolver(deps: SnapshotResolverDeps) {
 
       return pickSnapshot(snapshots, deps.ask);
     }
+
     const exact = await findSnapshot(storage, name);
 
     if (exact) {
       return exact;
     }
+
     const snapshots = await listSnapshots(storage);
     const matches =
       name.length === 0

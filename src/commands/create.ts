@@ -14,6 +14,7 @@ import type { ProcessRunner } from '../utils/process-runner';
 import { writeSnapshotFile } from '../utils/snapshot-header';
 import type { SnapshotHeader } from '../utils/snapshot-header';
 import type { Command } from '../types';
+
 const EXIT_INTERRUPTED = 130;
 const PARTIAL_SUFFIX = '.partial';
 const SNAPSHOT_EXTENSIONS = ['.sql', '.sql.gz'] as const;
@@ -181,6 +182,7 @@ export function createCreate(deps: CreateDeps): Command {
     const driver = deps.getDriver(connection.driver);
 
     deps.runner.preflight(driver.binaries.dump);
+
     const created = deps.now();
     const nameArgument = args.get(0);
     const dump = await getDump(
@@ -194,6 +196,7 @@ export function createCreate(deps: CreateDeps): Command {
     if (!dump) {
       return;
     }
+
     const header: SnapshotHeader = {
       driver: driver.name,
       connection: connectionName,
@@ -203,6 +206,7 @@ export function createCreate(deps: CreateDeps): Command {
     mkdirSync(config.storage, { recursive: true });
 
     reportProgress('Creating dump file...');
+
     const partialPath = `${dump.path}${PARTIAL_SUFFIX}`;
     const removePartial = () => {
       rmSync(partialPath, { force: true });

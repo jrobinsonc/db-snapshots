@@ -52,9 +52,9 @@ export function createPrompter(deps: PrompterDeps) {
 
   return { ask, confirm };
 }
+
 const prompter = createPrompter({
   isInteractive: () => process.stdin.isTTY === true,
   run: (questions) => inquirer.prompt<Record<string, unknown>>(questions),
 });
-
 export const { ask, confirm } = prompter;

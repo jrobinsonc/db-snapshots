@@ -30,6 +30,7 @@ describe('utils/snapshot-repository', () => {
     header?: { driver: string; connection: string; created: string },
   ): string {
     fs.mkdirSync(storage, { recursive: true });
+
     const file = path.join(storage, `${name}.sql`);
     const content = header
       ? `${formatSnapshotHeader({
@@ -66,6 +67,7 @@ describe('utils/snapshot-repository', () => {
       connection: 'local',
       created: '2026-10-31T12:00:00Z',
     });
+
     const snapshots = await listSnapshots(storage);
 
     expect(snapshots.map((snapshot) => snapshot.name)).toEqual([
@@ -90,6 +92,7 @@ describe('utils/snapshot-repository', () => {
       connection: 'prod',
       created: '2026-10-31T10:00:00Z',
     });
+
     const messages: string[] = [];
     const asked: Question[][] = [];
     const resolveSnapshot = createSnapshotResolver({
@@ -117,6 +120,7 @@ describe('utils/snapshot-repository', () => {
       connection: 'local',
       created: '2026-10-30T10:00:00Z',
     });
+
     const errorSpy = spyOn(console, 'error').mockImplementation(() => {});
 
     try {
@@ -152,6 +156,7 @@ describe('utils/snapshot-repository', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
+
     let defaultCandidate: Snapshot | undefined;
     let initialChoices: SearchChoice[] = [];
     let filteredChoices: SearchChoice[] = [];
@@ -188,6 +193,7 @@ describe('utils/snapshot-repository', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
+
     const resolveSnapshot = createSnapshotResolver({
       ask: async () => {
         throw new UserError('stdin is not a terminal', 'input_required');
@@ -209,6 +215,7 @@ describe('utils/snapshot-repository', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
+
     const resolveSnapshot = createSnapshotResolver({
       ask: async () => {
         throw new UserError('stdin is not a terminal', 'input_required');
@@ -220,12 +227,14 @@ describe('utils/snapshot-repository', () => {
 
     expect(missing).toBeInstanceOf(UserError);
     expect((missing as UserError).code).toBe('snapshot_not_found');
+
     const empty = await resolveSnapshot(storage, '').catch(
       (caught: unknown) => caught,
     );
 
     expect(empty).toBeInstanceOf(UserError);
     expect((empty as UserError).code).toBe('snapshot_not_found');
+
     const noName = await resolveSnapshot(storage).catch(
       (caught: unknown) => caught,
     );

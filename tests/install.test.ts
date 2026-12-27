@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import { join } from 'node:path';
+
 const INSTALL_SCRIPT = join(import.meta.dir, '..', 'install.sh');
 const REPO_URL = 'https://github.com/jrobinsonc/db-snapshots';
 const LATEST_BASE = `${REPO_URL}/releases/latest/download`;
@@ -76,6 +77,7 @@ function runInstaller(
     fs.mkdirSync(fixturesDir, { recursive: true });
 
     options.setup?.(homeDir);
+
     const urlMap: Record<string, string> = {};
     let idx = 0;
 
@@ -86,6 +88,7 @@ function runInstaller(
       urlMap[url] = filePath;
       idx += 1;
     }
+
     const unameS = options.unameS ?? 'Linux';
     const unameM = options.unameM ?? 'x86_64';
 
@@ -107,6 +110,7 @@ printf 'sudo must not be invoked\\n' >&2
 exit 99
 `,
     );
+
     const urlMapFile = join(fixturesDir, 'url-map.tsv');
     const mapLines = Object.entries(urlMap)
       .map(([url, filePath]) => `${url}\t${filePath}`)
@@ -147,6 +151,7 @@ else
 fi
 `,
     );
+
     const pathEntries = [
       stubBin,
       ...(options.extraPath ?? []),
@@ -203,10 +208,12 @@ describe('install.sh', () => {
           expect(exitCode).toBe(0);
           expect(requestedUrls).toContain(`${LATEST_BASE}/${asset}`);
           expect(requestedUrls).toContain(`${LATEST_BASE}/checksums.txt`);
+
           const installedPath = join(homeDir, '.local', 'bin', 'dbs');
 
           expect(fs.existsSync(installedPath)).toBe(true);
           expect(fs.readFileSync(installedPath, 'utf8')).toBe(binaryBody);
+
           const mode = fs.statSync(installedPath).mode;
 
           expect(mode & 0o111).not.toBe(0);

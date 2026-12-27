@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { extractChangelogSection } from '../scripts/extract-changelog';
+
 const ROOT_DIR = path.join(import.meta.dir, '..');
 const SCRIPT_PATH = path.join(ROOT_DIR, 'scripts', 'extract-changelog.ts');
 const SAMPLE_CHANGELOG = [
@@ -99,10 +100,12 @@ describe('extractChangelogSection', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbs-changelog-'));
 
     tempDirs.push(dir);
+
     const changelogPath = path.join(dir, 'CHANGELOG.md');
     const outPath = path.join(dir, 'release-notes.md');
 
     fs.writeFileSync(changelogPath, SAMPLE_CHANGELOG);
+
     const ok = Bun.spawnSync(
       [process.execPath, SCRIPT_PATH, 'v0.1.0', changelogPath, outPath],
       { stdin: 'ignore' },
@@ -112,6 +115,7 @@ describe('extractChangelogSection', () => {
     expect(fs.readFileSync(outPath, 'utf8')).toContain(
       'Initial MySQL snapshot support.',
     );
+
     const missing = Bun.spawnSync(
       [process.execPath, SCRIPT_PATH, 'v9.9.9', changelogPath, outPath],
       { stdin: 'ignore' },

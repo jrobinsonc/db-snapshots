@@ -7,6 +7,7 @@ import { createMysqlDriver } from '../../src/drivers/mysql';
 import { UserError } from '../../src/utils/exceptions';
 import type { ConnectionConfig } from '../../src/utils/load-config';
 import type { ProcessRunner, RunOptions } from '../../src/utils/process-runner';
+
 const EXPECTED_QUERY =
   'SELECT TABLE_NAME, TABLE_TYPE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME';
 const PERMISSION_MASK = 0o777;
@@ -81,6 +82,7 @@ describe('drivers/mysql', () => {
       await driver.dropAllStatements(connection);
 
       expect(calls).toHaveLength(1);
+
       const [call] = calls;
       const [binary, defaultsArg, ...rest] = call?.command ?? [];
 

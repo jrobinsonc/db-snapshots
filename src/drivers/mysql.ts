@@ -6,6 +6,7 @@ import type { ConnectionConfig } from '../utils/load-config';
 import { runner as defaultRunner } from '../utils/process-runner';
 import type { ProcessRunner } from '../utils/process-runner';
 import type { ClientCredentials, Driver } from './types';
+
 /** Owner read/write only: the options file holds the password. */
 const OPTIONS_FILE_MODE = 0o600;
 const BASE_DUMP_FLAGS = [
@@ -151,6 +152,7 @@ export function createMysqlDriver(deps: MysqlDriverDeps): Driver {
       .filter((line) => line !== '')
       .map((line) => line.split('\t'));
   }
+
   const driver: Driver = {
     name: 'mysql',
     binaries,
@@ -186,6 +188,7 @@ export function createMysqlDriver(deps: MysqlDriverDeps): Driver {
       if (password === '') {
         return use({ args: [], env: {} });
       }
+
       const dir = await mkdtemp(join(deps.tempDir(), 'dbs-'));
 
       try {

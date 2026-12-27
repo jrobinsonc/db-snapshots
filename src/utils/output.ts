@@ -2,6 +2,7 @@ import type { CommandResult, Snapshot } from '../types';
 import { localTimeParts } from './local-time';
 
 type Color = 'red' | 'green' | 'yellow';
+
 /** Shown for a value a headerless Snapshot does not record. */
 const UNKNOWN = '—';
 const BYTES_PER_UNIT = 1024;
@@ -11,6 +12,7 @@ const SIZE_UNITS = ['B', 'KiB', 'MiB', 'GiB', 'TiB'] as const;
 interface TtyLike {
   isTTY?: boolean;
 }
+
 let colorDisabled = false;
 
 /** Turns color off for the rest of the process (the `--no-color` flag). */
@@ -76,6 +78,7 @@ export function formatSize(bytes: number): string {
     value /= BYTES_PER_UNIT;
     unit += 1;
   }
+
   const text = unit === 0 ? String(value) : value.toFixed(1);
 
   return `${text} ${SIZE_UNITS[unit]}`;
@@ -103,6 +106,7 @@ function renderSnapshotTable(snapshots: Snapshot[]): string {
   if (snapshots.length === 0) {
     return 'No snapshots found';
   }
+
   const header = [
     'Name',
     'Connection',
@@ -171,6 +175,7 @@ export function renderResult(result: CommandResult, color: boolean): string {
       if (!result.has_literal_password) {
         return written;
       }
+
       const warning = colorize(
         'Warning: A literal password was written to .db-snapshots.json. Keep .db-snapshots.json out of version control.',
         'yellow',

@@ -162,6 +162,7 @@ describe('release-tag', () => {
       },
       exec: (command, options): ExecResult => {
         calls.push({ command, options });
+
         const cmd = command.join(' ');
 
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
@@ -188,6 +189,7 @@ describe('release-tag', () => {
     };
 
     await runReleaseTag(deps);
+
     const commandStrings = calls.map((c) => c.command.join(' '));
 
     expect(commandStrings).not.toContain('git tag -s v0.2.0 -m v0.2.0');
@@ -207,6 +209,7 @@ describe('release-tag', () => {
       },
       exec: (command, options): ExecResult => {
         calls.push({ command, options });
+
         const cmd = command.join(' ');
 
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
@@ -233,6 +236,7 @@ describe('release-tag', () => {
     };
 
     await runReleaseTag(deps);
+
     const commandStrings = calls.map((c) => c.command.join(' '));
     const tagIdx = commandStrings.indexOf('git tag -s v0.2.0 -m v0.2.0');
     const pushIdx = commandStrings.indexOf('git push origin v0.2.0');

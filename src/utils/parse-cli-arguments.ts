@@ -23,6 +23,7 @@ function splitCommaSeparatedValues(
     if (!isArrayOption || hasCustomCoercion) {
       continue;
     }
+
     const value = parsed[key];
 
     if (typeof value === 'string') {
@@ -63,6 +64,7 @@ export default function parseCliArguments(
   parser.fail((message: string, error?: Error) => {
     throw error ?? new UserError(message, 'usage');
   });
+
   const parsed = parser.parseSync() as {
     _: Array<string | number>;
     $0?: string;
@@ -70,12 +72,14 @@ export default function parseCliArguments(
   };
 
   splitCommaSeparatedValues(optionDefinitions, parsed);
+
   const positionals = Array.isArray(parsed._) ? parsed._.slice(1) : [];
   const map: CliArguments = new Map();
 
   for (const [index, value] of positionals.entries()) {
     map.set(index, value);
   }
+
   const optionKeys =
     Object.keys(optionDefinitions).length > 0
       ? Object.keys(optionDefinitions)
@@ -86,6 +90,7 @@ export default function parseCliArguments(
       map.set(key, parsed[key]);
     }
   }
+
   const command =
     Array.isArray(parsed._) && parsed._.length > 0 ? parsed._[0] : undefined;
 

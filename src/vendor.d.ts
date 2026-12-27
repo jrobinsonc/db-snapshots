@@ -23,6 +23,7 @@ declare module 'inquirer' {
       input?: string,
     ) => Array<string | SearchChoice> | Promise<Array<string | SearchChoice>>;
   }
+
   const inquirer: {
     /** Asks the given questions and resolves with the answers, keyed by question name. */
     prompt<Answers>(questions: Question[]): Promise<Answers>;
@@ -48,6 +49,7 @@ declare module 'yargs' {
     help(enabled?: boolean): Instance;
     parseSync(argv?: string[]): Arguments;
   }
+
   const yargs: (argv?: string[]) => Instance;
 
   export default yargs;

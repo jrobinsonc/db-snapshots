@@ -12,6 +12,7 @@ import { UserError } from '../../src/utils/exceptions';
 import { CONFIG_FILE_NAME } from '../../src/utils/find-config-file';
 import { loadConfig } from '../../src/utils/load-config';
 import { renderResult } from '../../src/utils/output';
+
 const ENTRYPOINT = path.join(import.meta.dir, '..', '..', 'index.ts');
 const DEFAULTS_EXTRA_FILE_FLAG = '--defaults-extra-file=';
 const PROMPT_TIMEOUT_MS = 5000;
@@ -51,6 +52,7 @@ describe('commands/init', () => {
 
     return { init, asked };
   }
+
   const configPath = (): string => path.join(root, CONFIG_FILE_NAME);
 
   test('the prompts reject input that would make an unusable config', async () => {
@@ -65,6 +67,7 @@ describe('commands/init', () => {
     });
 
     await init({ args: new Map() });
+
     const validate = (name: string, input: string) =>
       questions.find((question) => question.name === name)?.validate?.(input);
 
@@ -128,6 +131,7 @@ describe('commands/init', () => {
     const { init } = setup(ANSWERS);
 
     await init({ args: new Map() });
+
     const written = JSON.parse(fs.readFileSync(configPath(), 'utf8'));
 
     expect(written.$schema).toEqual(
@@ -168,6 +172,7 @@ describe('commands/init', () => {
     const existing = '{ "connections": { "keep": { "driver": "mysql" } } }';
 
     fs.writeFileSync(configPath(), existing);
+
     const { init, asked } = setup(ANSWERS);
     const error = await init({ args: new Map() }).catch(
       (caught: unknown) => caught,
@@ -209,10 +214,12 @@ describe('commands/init', () => {
     if (result === undefined) {
       throw new Error('Expected init to return a result');
     }
+
     const rendered = renderResult(result, false);
 
     expect(rendered).toContain('.db-snapshots.json');
     expect(rendered).toContain('version control');
+
     const connection = loadConfig(configPath()).connections['local'];
 
     if (connection === undefined) {
@@ -220,6 +227,7 @@ describe('commands/init', () => {
     }
 
     expect(connection.password).toEqual('s3"cret!');
+
     let optionsFileContent = '';
 
     await mysqlDriver.withCredentials(connection, async (credentials) => {
@@ -230,6 +238,7 @@ describe('commands/init', () => {
       if (extraFileArg === undefined) {
         throw new Error('Expected --defaults-extra-file argument');
       }
+
       const filePath = extraFileArg.slice(DEFAULTS_EXTRA_FILE_FLAG.length);
 
       optionsFileContent = fs.readFileSync(filePath, 'utf8');
@@ -262,6 +271,7 @@ describe('commands/init', () => {
 
       expect(output).toContain(text);
     }
+
     const steps: Array<[string, string]> = [
       ['Connection name:', '\r'],
       ['Host:', '\r'],
@@ -278,6 +288,7 @@ describe('commands/init', () => {
       await waitForPrompt(prompt);
       proc.terminal?.write(reply);
     }
+
     const exitCode = await proc.exited;
 
     expect(exitCode).toBe(0);

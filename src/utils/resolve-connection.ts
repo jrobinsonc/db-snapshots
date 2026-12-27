@@ -40,6 +40,7 @@ interface ResolverDeps {
 function listNames(config: ProjectConfig): string {
   return Object.keys(config.connections).join(', ');
 }
+
 const fromDefaultConnection: ResolutionStep = (config) =>
   config.default_connection === undefined
     ? undefined
@@ -118,6 +119,7 @@ export function createConnectionResolver(deps: ResolverDeps) {
       if (candidate === undefined) {
         continue;
       }
+
       const connection = Object.hasOwn(config.connections, candidate.name)
         ? config.connections[candidate.name]
         : undefined;

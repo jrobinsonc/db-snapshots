@@ -52,6 +52,7 @@ export function parseSnapshotHeader(line: string): SnapshotHeader | undefined {
   if (!match) {
     return undefined;
   }
+
   const [, driver = '', connection = '', createdText = ''] = match;
   const created = new Date(createdText);
 
@@ -85,6 +86,7 @@ export async function readSnapshotHeader(
       if (done) {
         break;
       }
+
       const newline = value.indexOf(NEWLINE);
 
       ended = newline !== -1;

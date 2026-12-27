@@ -64,6 +64,7 @@ export function defaultExec(
       stderr: '',
     };
   }
+
   const result = Bun.spawnSync(command, {
     cwd: options?.cwd,
     env: mergedEnv,
@@ -153,6 +154,7 @@ export async function verifyCleanUpToDateMain(
       `${scriptLabel} must be run on the "main" branch (current: "${currentBranch || 'detached HEAD'}").`,
     );
   }
+
   const statusResult = await runChecked(
     exec,
     ['git', 'status', '--porcelain'],
@@ -166,6 +168,7 @@ export async function verifyCleanUpToDateMain(
   }
 
   await runChecked(exec, ['git', 'fetch', 'origin', 'main'], { cwd: rootDir });
+
   const headResult = await runChecked(exec, ['git', 'rev-parse', 'HEAD'], {
     cwd: rootDir,
   });

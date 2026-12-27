@@ -10,6 +10,7 @@ import type { DeleteResult, Snapshot } from '../../src/types';
 import { UserError } from '../../src/utils/exceptions';
 import { CONFIG_FILE_NAME } from '../../src/utils/find-config-file';
 import { formatSnapshotHeader } from '../../src/utils/snapshot-header';
+
 const ENTRYPOINT = path.join(import.meta.dir, '..', '..', 'index.ts');
 
 interface HarnessOptions {
@@ -44,6 +45,7 @@ describe('commands/delete', () => {
     header?: { driver: string; connection: string; created: string },
   ): string {
     fs.mkdirSync(storage, { recursive: true });
+
     const file = path.join(storage, `${name}.sql`);
     const content = header
       ? `${formatSnapshotHeader({
@@ -216,6 +218,7 @@ describe('commands/delete', () => {
     const { del, confirmations } = createHarness({
       ask: async ([question]) => {
         defaultChoice = question?.default as Snapshot | undefined;
+
         const all = (await question?.source?.(undefined)) as SearchChoice[];
         const filtered = (await question?.source?.('10-30')) as SearchChoice[];
 
@@ -298,6 +301,7 @@ describe('commands/delete', () => {
     const { del, confirmations } = createHarness({
       ask: async ([question]) => {
         defaultChoice = question?.default as Snapshot | undefined;
+
         const all = (await question?.source?.(undefined)) as SearchChoice[];
 
         offeredNames = all.map((choice) => choice.name);
@@ -351,6 +355,7 @@ describe('commands/delete', () => {
     expect((missingNamed as UserError).code).toBe('snapshot_not_found');
 
     writeSnapshot('baseline');
+
     const missingEmpty = await del({
       args: new Map([[0, '']]),
     }).catch((caught: unknown) => caught);
@@ -359,6 +364,7 @@ describe('commands/delete', () => {
     expect((missingEmpty as UserError).code).toBe('snapshot_not_found');
 
     fs.rmSync(storage, { recursive: true, force: true });
+
     const missingAny = await del({ args: new Map() }).catch(
       (caught: unknown) => caught,
     );
@@ -377,6 +383,7 @@ describe('commands/delete', () => {
         },
       }),
     );
+
     const foreignFile = writeSnapshot('pg_backup', {
       driver: 'pgsql',
       connection: 'analytics',
@@ -441,6 +448,7 @@ describe('commands/delete', () => {
       'Delete Snapshot "local_older"?',
     );
     expect(fs.existsSync(olderFile)).toBe(true);
+
     const ambiguous = Bun.spawnSync(['bun', ENTRYPOINT, 'delete', 'local'], {
       cwd: root,
       stdin: 'ignore',
@@ -452,6 +460,7 @@ describe('commands/delete', () => {
     expect(ambiguous.stderr.toString()).toContain('local_older');
     expect(fs.existsSync(olderFile)).toBe(true);
     expect(fs.existsSync(newerFile)).toBe(true);
+
     const missingName = Bun.spawnSync(['bun', ENTRYPOINT, 'delete'], {
       cwd: root,
       stdin: 'ignore',

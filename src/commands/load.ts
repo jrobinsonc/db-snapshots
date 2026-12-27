@@ -46,6 +46,7 @@ function prependStatements(
         controller.enqueue(prefix);
         return;
       }
+
       const { done, value } = await reader.read();
 
       if (done) {
@@ -95,6 +96,7 @@ export function createLoad(deps: LoadDeps): Command {
     }
 
     deps.runner.preflight(driver.binaries.load);
+
     const startedAt = Date.now();
 
     reportProgress(`Loading Snapshot "${snapshot.name}"...`);
