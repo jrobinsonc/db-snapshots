@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Type check, format check and tests
+    name: Type check, format check, lint and tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,6 +33,9 @@ jobs:
 
       - name: Format check
         run: bun fmt --check
+
+      - name: Lint
+        run: bun lint
 
       - name: Tests
         run: bun test --coverage --coverage-reporter=text --coverage-reporter=lcov

@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- [Bun v1.4.4+](https://bun.com/docs/installation)
+- [Bun v1.5.0+](https://bun.com/docs/installation)
 - [MySQL client CLI (`mysql` and `mysqldump`)](https://dev.mysql.com/doc/)
 
 ## Install, check, test and build
@@ -13,7 +13,7 @@ Install dependencies, run static checks, run the test suite and compile the stan
 bun install
 bun check         # type check
 bun fmt --check   # check formatting (run `bun fmt` to fix)
-bun lint          # lint (Bun canary builds only, for now)
+bun lint          # lint (CI fails on errors, not warnings)
 bun run test      # run the test suite (or `bun test`)
 bun run build     # compile the standalone binary to dist/dbs
 ```
@@ -45,7 +45,7 @@ Releases use a guided two-phase local workflow:
    bun run release:prepare
    ```
 
-   This consumes pending `.changeset/*.md` files via `changeset version` (updating `package.json` and `CHANGELOG.md`), syncs the pinned `$schema` URL and latest-release README link in `README.md`, runs `bun fmt`, `bun check`, `bun fmt --check` and `bun test`, pushes `release/vX.Y.Z`, and opens the Release PR against `main`.
+   This consumes pending `.changeset/*.md` files via `changeset version` (updating `package.json` and `CHANGELOG.md`), syncs the pinned `$schema` URL and latest-release README link in `README.md`, runs `bun fmt`, `bun check`, `bun fmt --check`, `bun lint` and `bun test`, pushes `release/vX.Y.Z`, and opens the Release PR against `main`.
 
 2. **Tag and publish** — once CI passes and the Release PR is merged into `main`, update `main` and cut the signed tag:
 
