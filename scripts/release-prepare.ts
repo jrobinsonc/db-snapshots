@@ -114,7 +114,7 @@ function buildReleasePrBody(rootDir: string, version: string): string {
 
 /**
  * Runs Phase 1 of a release: validates `main` and pending changesets, versions
- * packages and `CHANGELOG.md`, syncs `README.md`, runs formatting/typecheck/tests,
+ * packages and `CHANGELOG.md`, syncs `README.md`, runs formatting/typecheck/lint/tests,
  * pushes `release/v<version>`, opens the Release PR, and prints Phase 2 steps.
  *
  * @param deps - Overridable collaborators for testing.
@@ -146,6 +146,7 @@ export async function runReleasePrepare(
     ['bun', 'fmt'],
     ['bun', 'check'],
     ['bun', 'fmt', '--check'],
+    ['bun', 'lint'],
     ['bun', 'test'],
   ];
 

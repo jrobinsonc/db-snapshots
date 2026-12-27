@@ -208,7 +208,7 @@ describe('release-prepare', () => {
     await expect(runReleasePrepare(deps)).rejects.toThrow(/gh auth/i);
   });
 
-  test('populates GITHUB_TOKEN from gh auth token, runs version/sync/fmt/checks/tests, opens Release PR, and prints Phase 2 instruction', async () => {
+  test('populates GITHUB_TOKEN from gh auth token, runs version/sync/fmt/checks/lint/tests, opens Release PR, and prints Phase 2 instruction', async () => {
     const dir = makeTempRepo({ version: '0.1.0' });
     const calls: RecordedCall[] = [];
     const outputChunks: string[] = [];
@@ -278,6 +278,7 @@ describe('release-prepare', () => {
     const fmtIdx = commandStrings.indexOf('bun fmt');
     const checkIdx = commandStrings.indexOf('bun check');
     const fmtCheckIdx = commandStrings.indexOf('bun fmt --check');
+    const lintIdx = commandStrings.indexOf('bun lint');
     const testIdx = commandStrings.indexOf('bun test');
     const branchIdx = commandStrings.indexOf('git checkout -b release/v0.2.0');
     const addIdx = commandStrings.indexOf('git add -A');
@@ -297,7 +298,8 @@ describe('release-prepare', () => {
     expect(fmtIdx).toBeGreaterThan(syncIdx);
     expect(checkIdx).toBeGreaterThan(fmtIdx);
     expect(fmtCheckIdx).toBeGreaterThan(checkIdx);
-    expect(testIdx).toBeGreaterThan(fmtCheckIdx);
+    expect(lintIdx).toBeGreaterThan(fmtCheckIdx);
+    expect(testIdx).toBeGreaterThan(lintIdx);
     expect(branchIdx).toBeGreaterThan(testIdx);
     expect(addIdx).toBeGreaterThan(branchIdx);
     expect(commitIdx).toBeGreaterThan(addIdx);
