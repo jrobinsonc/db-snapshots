@@ -63,7 +63,6 @@ async function resolveGithubToken(
   if (existing !== '') {
     return existing;
   }
-
   const tokenResult = await exec(['gh', 'auth', 'token'], {
     cwd: rootDir,
     env,
@@ -125,7 +124,6 @@ export async function runReleasePrepare(
   const { rootDir, exec, writeStdout } = deps;
 
   await verifyCleanUpToDateMain(exec, rootDir, 'release:prepare');
-
   const pending = findPendingChangesets(rootDir);
 
   if (pending.length === 0) {
@@ -133,14 +131,12 @@ export async function runReleasePrepare(
       'No pending changesets found in .changeset/ (excluding README.md). Add a changeset with "bun x changeset" first.',
     );
   }
-
   const previousVersion = readPackageVersion(rootDir);
   const githubToken = await resolveGithubToken(deps.env, exec, rootDir);
   const envWithToken: Record<string, string | undefined> = {
     ...deps.env,
     GITHUB_TOKEN: githubToken,
   };
-
   const stepCommands: string[][] = [
     ['bun', 'x', 'changeset', 'version'],
     ['bun', 'scripts/sync-version.ts'],
@@ -157,7 +153,6 @@ export async function runReleasePrepare(
       inheritStdio: true,
     });
   }
-
   const nextVersion = readPackageVersion(rootDir);
 
   if (nextVersion === previousVersion) {
@@ -165,7 +160,6 @@ export async function runReleasePrepare(
       `package.json version remained "${nextVersion}" after running "changeset version".`,
     );
   }
-
   const releaseBranch = `release/v${nextVersion}`;
   const commitMessage = `chore(release): v${nextVersion}`;
   const prBody = buildReleasePrBody(rootDir, nextVersion);
@@ -189,7 +183,6 @@ export async function runReleasePrepare(
     env: envWithToken,
     inheritStdio: true,
   });
-
   const prResult = await runChecked(
     exec,
     [
@@ -210,7 +203,6 @@ export async function runReleasePrepare(
       env: envWithToken,
     },
   );
-
   const prUrl = prResult.stdout.trim();
   const prLine =
     prUrl === ''

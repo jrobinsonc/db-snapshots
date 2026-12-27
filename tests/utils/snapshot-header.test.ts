@@ -18,10 +18,10 @@ async function withTrackedSnapshotStream(
 ): Promise<{ pulls: number; cancelled: boolean }> {
   let pulls = 0;
   let cancelled = false;
-
   const stream = new ReadableStream<Uint8Array>({
     pull(controller) {
       const nextChunk = chunks[pulls];
+
       pulls += 1;
 
       if (!nextChunk) {
@@ -34,7 +34,6 @@ async function withTrackedSnapshotStream(
       cancelled = true;
     },
   });
-
   const fileSpy = spyOn(Bun, 'file').mockReturnValue({
     stream: () => stream,
   } as unknown as ReturnType<typeof Bun.file>);
@@ -146,21 +145,22 @@ describe('utils/snapshot-header', () => {
 
   test('readSnapshotHeader returns undefined for empty files, headerless files, and files with malformed timestamps', async () => {
     const emptyFile = path.join(storage, 'empty.sql');
+
     fs.writeFileSync(emptyFile, '');
     expect(await readSnapshotHeader(emptyFile)).toBeUndefined();
-
     const singleLineNoNewline = path.join(storage, 'single-line.sql');
+
     fs.writeFileSync(singleLineNoNewline, 'SELECT 1;');
     expect(await readSnapshotHeader(singleLineNoNewline)).toBeUndefined();
-
     const foreignSql = path.join(storage, 'foreign.sql');
+
     fs.writeFileSync(
       foreignSql,
       '-- Foreign SQL comment\n-- db-snapshots: driver=mysql connection=local created=2026-10-31T21:30:45Z\nCREATE TABLE users (id INT);\n',
     );
     expect(await readSnapshotHeader(foreignSql)).toBeUndefined();
-
     const malformedTimestamp = path.join(storage, 'malformed.sql');
+
     fs.writeFileSync(
       malformedTimestamp,
       '-- db-snapshots: driver=mysql connection=local created=invalid-date\nSELECT 1;\n',
@@ -193,8 +193,8 @@ describe('utils/snapshot-header', () => {
       connection: 'local',
       created: new Date('2026-10-31T21:30:45.000Z'),
     });
-
     const crlfFile = path.join(storage, 'crlf.sql');
+
     fs.writeFileSync(
       crlfFile,
       '-- db-snapshots: driver=pgsql connection=main created=2026-10-31T21:30:45Z\r\nSELECT 1;\r\n',
@@ -204,8 +204,8 @@ describe('utils/snapshot-header', () => {
       connection: 'main',
       created: new Date('2026-10-31T21:30:45.000Z'),
     });
-
     const headerOnlyFile = path.join(storage, 'header-only.sql');
+
     fs.writeFileSync(
       headerOnlyFile,
       '-- db-snapshots: driver=sqlite connection=local created=2026-10-31T21:30:45Z',
@@ -221,24 +221,24 @@ describe('utils/snapshot-header', () => {
     const prefix = '-- db-snapshots: driver=mysql connection=';
     const suffix = ' created=2026-10-31T21:30:45Z';
     const maxConnectionLength = 4096 - prefix.length - suffix.length;
-
     const exactBoundConnection = 'c'.repeat(maxConnectionLength);
     const exactBoundLine = `${prefix}${exactBoundConnection}${suffix}`;
-    expect(Buffer.byteLength(exactBoundLine, 'utf8')).toBe(4096);
 
+    expect(Buffer.byteLength(exactBoundLine, 'utf8')).toBe(4096);
     const exactBoundFile = path.join(storage, 'exact-4096.sql');
+
     fs.writeFileSync(exactBoundFile, `${exactBoundLine}\nSELECT 1;\n`);
     expect(await readSnapshotHeader(exactBoundFile)).toEqual({
       driver: 'mysql',
       connection: exactBoundConnection,
       created: new Date('2026-10-31T21:30:45.000Z'),
     });
-
     const overBoundConnection = 'c'.repeat(maxConnectionLength + 1);
     const overBoundLine = `${prefix}${overBoundConnection}${suffix}`;
-    expect(Buffer.byteLength(overBoundLine, 'utf8')).toBe(4097);
 
+    expect(Buffer.byteLength(overBoundLine, 'utf8')).toBe(4097);
     const overBoundFile = path.join(storage, 'over-4096.sql');
+
     fs.writeFileSync(overBoundFile, `${overBoundLine}\nSELECT 1;\n`);
     expect(await readSnapshotHeader(overBoundFile)).toBeUndefined();
   });
@@ -250,7 +250,6 @@ describe('utils/snapshot-header', () => {
         'connection=local created=2026-10-31T21:30:45Z\nINSERT INTO large_table VALUES (1);',
       ),
     ];
-
     const { pulls, cancelled } = await withTrackedSnapshotStream(
       chunks,
       'readSnapshotHeader read past the first newline into the rest of the Snapshot',
@@ -273,7 +272,6 @@ describe('utils/snapshot-header', () => {
 
   test('readSnapshotHeader stops streaming once MAX_HEADER_BYTES is exceeded without reading remaining chunks', async () => {
     const chunkWithoutNewline = Buffer.alloc(2049, 'x');
-
     const { pulls, cancelled } = await withTrackedSnapshotStream(
       [chunkWithoutNewline, chunkWithoutNewline],
       'readSnapshotHeader continued reading after exceeding MAX_HEADER_BYTES',

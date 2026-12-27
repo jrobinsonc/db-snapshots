@@ -94,12 +94,10 @@ export function createRunner(deps: RunnerDeps): ProcessRunner {
 
         throw error;
       }
-
       const consumeStdout =
         options.stdout && proc.stdout instanceof ReadableStream
           ? options.stdout(proc.stdout)
           : undefined;
-
       // Drain both streams while the process runs so neither pipe fills up.
       let stderr: string;
       let exitCode: number;

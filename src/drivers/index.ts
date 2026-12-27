@@ -1,6 +1,5 @@
 import { mysqlDriver } from './mysql';
 import type { Driver, DriverName } from './types';
-
 const drivers: Readonly<Record<DriverName, Driver>> = {
   mysql: mysqlDriver,
 };

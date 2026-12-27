@@ -20,7 +20,6 @@ function setup(interactive: boolean, answers: Record<string, unknown> = {}) {
 describe('ask', () => {
   test('interactive: forwards the questions and returns the answers', async () => {
     const { prompter, asked } = setup(true, { host: 'db' });
-
     const result = await prompter.ask<{ host: string }>([
       { type: 'input', name: 'host' },
     ]);

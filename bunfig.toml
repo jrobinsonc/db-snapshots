@@ -1,5 +1,6 @@
 [lint]
 typeAware = true
+plugins = ["@stylistic/eslint-plugin"]
 
 [lint.rules]
 eqeqeq = "warn"
@@ -7,6 +8,12 @@ eqeqeq = "warn"
 "no-magic-numbers" = ["warn", { ignore = [0] }]
 "unicorn/custom-error-definition" = "error"
 "unicorn/no-process-exit" = "off" # This is a CLI app.
+# Blank line after a variable declaration, and none between it and a preceding statement or declaration.
+"@stylistic/padding-line-between-statements" = [
+  "error",
+  { blankLine = "always", prev = ["const", "let", "var"], next = "*" },
+  { blankLine = "never", prev = "*", next = ["const", "let", "var"] },
+]
 
 [fmt]
 semi = true

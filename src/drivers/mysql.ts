@@ -6,17 +6,14 @@ import type { ConnectionConfig } from '../utils/load-config';
 import { runner as defaultRunner } from '../utils/process-runner';
 import type { ProcessRunner } from '../utils/process-runner';
 import type { ClientCredentials, Driver } from './types';
-
 /** Owner read/write only: the options file holds the password. */
 const OPTIONS_FILE_MODE = 0o600;
-
 const BASE_DUMP_FLAGS = [
   '--single-transaction',
   '--quick',
   '--no-tablespaces',
   '--skip-comments',
 ];
-
 /** MariaDB's mysqldump rejects this flag, so it is only added for MySQL. */
 const MYSQL_ONLY_DUMP_FLAGS = ['--set-gtid-purged=OFF'];
 
@@ -154,7 +151,6 @@ export function createMysqlDriver(deps: MysqlDriverDeps): Driver {
       .filter((line) => line !== '')
       .map((line) => line.split('\t'));
   }
-
   const driver: Driver = {
     name: 'mysql',
     binaries,
@@ -190,7 +186,6 @@ export function createMysqlDriver(deps: MysqlDriverDeps): Driver {
       if (password === '') {
         return use({ args: [], env: {} });
       }
-
       const dir = await mkdtemp(join(deps.tempDir(), 'dbs-'));
 
       try {

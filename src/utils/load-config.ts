@@ -32,7 +32,6 @@ interface Schema {
   required?: string[];
   minProperties?: number;
 }
-
 const DEFAULT_STORAGE = 'snapshots';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -80,7 +79,6 @@ function findViolation(
   if (!isRecord(value)) {
     return undefined;
   }
-
   const missing = rule.required?.find((key) => !Object.hasOwn(value, key));
 
   if (missing !== undefined) {
@@ -131,7 +129,6 @@ export function parseConfig(
 ): ProjectConfig {
   const invalidConfig = (reason: string): UserError =>
     new UserError(`Invalid config ${configPath}: ${reason}.`, 'config_invalid');
-
   let parsed: unknown;
 
   try {
@@ -143,13 +140,11 @@ export function parseConfig(
 
     throw invalidConfig(error.message);
   }
-
   const schemaViolation = findViolation(schema as Schema, parsed, '');
 
   if (schemaViolation !== undefined) {
     throw invalidConfig(schemaViolation);
   }
-
   // The schema check above guarantees this shape.
   const config = parsed as Omit<ProjectConfig, 'storage'> & {
     storage?: string;

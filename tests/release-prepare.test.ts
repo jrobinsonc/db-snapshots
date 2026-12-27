@@ -23,9 +23,10 @@ describe('release-prepare', () => {
     changesets?: Record<string, string>;
   }): string {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbs-release-prepare-'));
-    tempDirs.push(dir);
 
+    tempDirs.push(dir);
     const version = options?.version ?? '0.1.0';
+
     fs.writeFileSync(
       path.join(dir, 'package.json'),
       `${JSON.stringify({ name: '@jrobinsonc/db-snapshots', version }, null, 2)}\n`,
@@ -39,7 +40,6 @@ describe('release-prepare', () => {
       path.join(dir, '.changeset', 'config.json'),
       '{"baseBranch": "main"}\n',
     );
-
     const changesets = options?.changesets ?? {
       'cool-feature.md':
         "---\n'@jrobinsonc/db-snapshots': minor\n---\n\nAdd feature.\n",
@@ -101,6 +101,7 @@ describe('release-prepare', () => {
       writeStdout: () => {},
       exec: (command) => {
         const cmd = command.join(' ');
+
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
           return { exitCode: 0, stdout: 'main\n', stderr: '' };
         }
@@ -123,6 +124,7 @@ describe('release-prepare', () => {
       writeStdout: () => {},
       exec: (command) => {
         const cmd = command.join(' ');
+
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
           return { exitCode: 0, stdout: 'main\n', stderr: '' };
         }
@@ -151,6 +153,7 @@ describe('release-prepare', () => {
       writeStdout: () => {},
       exec: (command) => {
         const cmd = command.join(' ');
+
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
           return { exitCode: 0, stdout: 'main\n', stderr: '' };
         }
@@ -179,6 +182,7 @@ describe('release-prepare', () => {
       writeStdout: () => {},
       exec: (command) => {
         const cmd = command.join(' ');
+
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
           return { exitCode: 0, stdout: 'main\n', stderr: '' };
         }
@@ -206,7 +210,6 @@ describe('release-prepare', () => {
     const dir = makeTempRepo({ version: '0.1.0' });
     const calls: RecordedCall[] = [];
     const outputChunks: string[] = [];
-
     const deps: ReleasePrepareDeps = {
       rootDir: dir,
       env: {},
@@ -261,12 +264,10 @@ describe('release-prepare', () => {
     };
 
     await runReleasePrepare(deps);
-
     const commandStrings = calls.map((c) => c.command.join(' '));
 
     expect(commandStrings).toContain('git fetch origin main');
     expect(commandStrings).toContain('gh auth token');
-
     const versionIdx = commandStrings.indexOf('bun x changeset version');
     const syncIdx = commandStrings.indexOf('bun scripts/sync-version.ts');
     const fmtIdx = commandStrings.indexOf('bun fmt');
@@ -306,8 +307,8 @@ describe('release-prepare', () => {
     expect(prCall?.command).toContain('main');
     expect(prCall?.command).toContain('--head');
     expect(prCall?.command).toContain('release/v0.2.0');
-
     const printed = outputChunks.join('');
+
     expect(printed).toContain(
       'https://github.com/jrobinsonc/db-snapshots/pull/180',
     );
@@ -318,7 +319,6 @@ describe('release-prepare', () => {
   test('uses pre-existing GITHUB_TOKEN without calling gh auth token and aborts before branching if tests fail', async () => {
     const dir = makeTempRepo({ version: '0.1.0' });
     const calls: RecordedCall[] = [];
-
     const deps: ReleasePrepareDeps = {
       rootDir: dir,
       env: { GITHUB_TOKEN: 'existing_token' },
@@ -326,6 +326,7 @@ describe('release-prepare', () => {
       exec: (command, options) => {
         calls.push({ command, options });
         const cmd = command.join(' ');
+
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
           return { exitCode: 0, stdout: 'main\n', stderr: '' };
         }
@@ -354,8 +355,8 @@ describe('release-prepare', () => {
     };
 
     await expect(runReleasePrepare(deps)).rejects.toThrow(/bun test/);
-
     const commandStrings = calls.map((c) => c.command.join(' '));
+
     expect(commandStrings).not.toContain('gh auth token');
     expect(commandStrings).not.toContain('git checkout -b release/v0.2.0');
   });

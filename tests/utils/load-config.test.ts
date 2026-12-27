@@ -6,7 +6,6 @@ import path from 'node:path';
 import { UserError } from '../../src/utils/exceptions';
 import { CONFIG_FILE_NAME } from '../../src/utils/find-config-file';
 import { loadConfig, parseConfig } from '../../src/utils/load-config';
-
 const LOCAL = { driver: 'mysql', database: 'app' } as const;
 
 describe('utils/loadConfig', () => {
@@ -22,6 +21,7 @@ describe('utils/loadConfig', () => {
 
   function writeConfig(content: unknown): string {
     const file = path.join(root, CONFIG_FILE_NAME);
+
     fs.writeFileSync(
       file,
       typeof content === 'string' ? content : JSON.stringify(content),
@@ -136,7 +136,6 @@ describe('utils/loadConfig', () => {
       password: '${DB_PASSWORD}',
       database: 'app',
     } as const;
-
     const config = loadConfig(
       writeConfig({
         $schema: './db-snapshots.schema.json',
@@ -170,11 +169,12 @@ describe('utils/loadConfig', () => {
   test('it rejects Object.prototype property names at the root and on Connections', () => {
     for (const key of ['__proto__', 'constructor', 'toString', 'valueOf']) {
       const rootPayload = `{"${key}": 1, "connections": {"local": {"driver": "mysql"}}}`;
+
       expect(
         configInvalidError(() => parseConfig(rootPayload)).message,
       ).toContain(`unknown field "${key}"`);
-
       const connectionPayload = `{"connections": {"local": {"driver": "mysql", "${key}": 1}}}`;
+
       expect(
         configInvalidError(() => parseConfig(connectionPayload)).message,
       ).toContain(`unknown field "connections.local.${key}"`);

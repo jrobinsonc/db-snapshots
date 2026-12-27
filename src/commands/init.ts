@@ -7,10 +7,8 @@ import { CONFIG_FILE_NAME } from '../utils/find-config-file';
 import type { ConnectionConfig } from '../utils/load-config';
 import { ask as promptAsk } from '../utils/prompt';
 import type { Command } from '../types';
-
 /** The shipped schema, pinned to the release that wrote the config. */
 const SCHEMA_URL = `https://raw.githubusercontent.com/jrobinsonc/db-snapshots/v${pkg.version}/db-snapshots.schema.json`;
-
 /** A whole-value `${VAR}` or `${VAR:-default}` reference. */
 const ENV_REFERENCE = /^\$\{[A-Za-z_]\w*(?::-[^}]*)?\}$/;
 
@@ -94,7 +92,6 @@ export function createInit(deps: InitDeps): Command {
     if (fs.existsSync(configPath)) {
       throw configExists(configPath);
     }
-
     const answers = await deps.ask<Answers>([
       {
         type: 'input',
@@ -137,11 +134,9 @@ export function createInit(deps: InitDeps): Command {
         validate: nonBlank('A database name is required.'),
       },
     ]);
-
     // The password is kept as typed: surrounding spaces may be part of it.
     const password = classifyPassword(answers.password);
     const name = answers.name.trim();
-
     const connection: ConnectionConfig = {
       driver: 'mysql',
       host: answers.host.trim(),
@@ -150,7 +145,6 @@ export function createInit(deps: InitDeps): Command {
       ...(password.value === undefined ? {} : { password: password.value }),
       database: answers.database.trim(),
     };
-
     const config = {
       $schema: SCHEMA_URL,
       connections: { [name]: connection },

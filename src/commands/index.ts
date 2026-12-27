@@ -16,7 +16,6 @@ export interface RegisteredCommand {
   usage: string;
   options: CliOptionDefinitions;
 }
-
 const commands: Readonly<Record<string, RegisteredCommand>> = {
   init: {
     run: init,

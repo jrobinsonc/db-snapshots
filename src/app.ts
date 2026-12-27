@@ -9,9 +9,7 @@ import {
   printResult,
 } from './utils/output';
 import parseCliArguments from './utils/parse-cli-arguments';
-
 const CLI_ARGUMENT_OFFSET = 2;
-
 const EXIT_USER_ERROR = 1;
 const EXIT_USAGE_ERROR = 2;
 const EXIT_INTERRUPTED = 130;
@@ -22,7 +20,6 @@ process.on('SIGINT', () => {
 
 try {
   const rawArguments = process.argv.slice(CLI_ARGUMENT_OFFSET);
-
   // `--no-color` is global: strip it so commands' strict option parsing
   // doesn't reject it.
   const commandLineArguments = rawArguments.filter(
@@ -37,7 +34,6 @@ try {
     console.log(pkg.version);
     process.exit(0);
   }
-
   const wantsHelp =
     commandLineArguments.includes('--help') ||
     commandLineArguments.includes('-h');
@@ -52,7 +48,6 @@ try {
       console.log(renderGeneralHelp(listCommands()));
       process.exit(0);
     }
-
     const target = getCommand(helpTarget);
 
     if (!target) {
@@ -62,7 +57,6 @@ try {
     console.log(renderCommandHelp(helpTarget, target));
     process.exit(0);
   }
-
   const [commandName] = parseCliArguments(commandLineArguments);
 
   if (typeof commandName !== 'string' || commandName.length === 0) {
@@ -70,18 +64,15 @@ try {
     console.error(`\n${renderGeneralHelp(listCommands())}`);
     process.exit(EXIT_USAGE_ERROR);
   }
-
   const command = getCommand(commandName);
 
   if (!command) {
     throw new UserError(`Command "${commandName}" does not exist.`, 'usage');
   }
-
   const [, commandArguments] = parseCliArguments(
     commandLineArguments,
     command.options,
   );
-
   const result = await command.run({ args: commandArguments });
 
   if (result) {
@@ -91,7 +82,6 @@ try {
   if (caught instanceof Error && caught.name === 'ExitPromptError') {
     process.exit(EXIT_INTERRUPTED);
   }
-
   // yargs rejects unknown or invalid flags with a YError.
   const error =
     caught instanceof Error && caught.name === 'YError'

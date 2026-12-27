@@ -8,7 +8,6 @@ import {
   extractReadmeSchemaUrls,
   syncVersion,
 } from '../scripts/sync-version';
-
 const ROOT_DIR = path.join(import.meta.dir, '..');
 const SCRIPT_PATH = path.join(ROOT_DIR, 'scripts', 'sync-version.ts');
 
@@ -17,6 +16,7 @@ describe('version sync and README version parity', () => {
 
   function makeTempRepo(version: string, readmeContent: string): string {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbs-version-sync-'));
+
     tempDirs.push(dir);
 
     fs.writeFileSync(
@@ -71,8 +71,8 @@ describe('version sync and README version parity', () => {
     );
 
     syncVersion(dir);
-
     const updated = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
+
     expect(updated).toContain(
       '[v0.4.2 README](https://github.com/jrobinsonc/db-snapshots/blob/v0.4.2/README.md)',
     );
@@ -130,7 +130,6 @@ describe('version sync and README version parity', () => {
 
     expect(missingSchemaRun.exitCode).not.toBe(0);
     expect(missingSchemaRun.stderr.toString()).toContain('$schema');
-
     const missingReleaseLinkDir = makeTempRepo(
       '0.2.0',
       '{"$schema": "https://raw.githubusercontent.com/jrobinsonc/db-snapshots/v0.1.0/db-snapshots.schema.json"}\n',
@@ -144,7 +143,6 @@ describe('version sync and README version parity', () => {
     expect(missingReleaseLinkRun.stderr.toString()).toContain(
       'latest-release README link',
     );
-
     const validDir = makeTempRepo(
       '1.2.3',
       [
@@ -162,6 +160,7 @@ describe('version sync and README version parity', () => {
       path.join(validDir, 'README.md'),
       'utf8',
     );
+
     expect(syncedReadme).toContain(
       '[v1.2.3 README](https://github.com/jrobinsonc/db-snapshots/blob/v1.2.3/README.md)',
     );

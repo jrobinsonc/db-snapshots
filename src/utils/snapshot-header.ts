@@ -3,9 +3,7 @@
  * shorter; this bounds the read on a headerless file with a long first line.
  */
 const MAX_HEADER_BYTES = 4096;
-
 const NEWLINE = 0x0a;
-
 /** Matches the line {@link formatSnapshotHeader} writes. */
 const HEADER_PATTERN =
   /^-- db-snapshots: driver=(\S+) connection=(.+) created=(\S+)$/;
@@ -54,7 +52,6 @@ export function parseSnapshotHeader(line: string): SnapshotHeader | undefined {
   if (!match) {
     return undefined;
   }
-
   const [, driver = '', connection = '', createdText = ''] = match;
   const created = new Date(createdText);
 
@@ -88,7 +85,6 @@ export async function readSnapshotHeader(
       if (done) {
         break;
       }
-
       const newline = value.indexOf(NEWLINE);
 
       ended = newline !== -1;

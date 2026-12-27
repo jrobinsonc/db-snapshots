@@ -8,7 +8,6 @@ import {
   verifyCleanUpToDateMain,
   type ExecFn,
 } from './release-utils';
-
 const SHORT_SHA_LENGTH = 7;
 
 /** Collaborators for {@link runReleaseTag}. */
@@ -41,7 +40,6 @@ async function defaultConfirm(promptText: string): Promise<boolean> {
       `Input required but stdin is not a terminal: ${promptText}`,
     );
   }
-
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
@@ -65,11 +63,9 @@ async function defaultConfirm(promptText: string): Promise<boolean> {
  */
 export async function runReleaseTag(deps: ReleaseTagDeps): Promise<void> {
   const { rootDir, exec, confirm, writeStdout } = deps;
-
   const head = await verifyCleanUpToDateMain(exec, rootDir, 'release:tag');
   const version = readPackageVersion(rootDir);
   const tag = `v${version}`;
-
   const localTag = await exec(
     ['git', 'rev-parse', '-q', '--verify', `refs/tags/${tag}`],
     { cwd: rootDir },
@@ -80,7 +76,6 @@ export async function runReleaseTag(deps: ReleaseTagDeps): Promise<void> {
       `Tag "${tag}" already exists locally. Released tags are never moved or reused.`,
     );
   }
-
   const remoteTag = await runChecked(
     exec,
     ['git', 'ls-remote', '--tags', 'origin', `refs/tags/${tag}`],
@@ -92,7 +87,6 @@ export async function runReleaseTag(deps: ReleaseTagDeps): Promise<void> {
       `Tag "${tag}" already exists on origin. Released tags are never moved or reused.`,
     );
   }
-
   const shortHead = head.slice(0, SHORT_SHA_LENGTH);
   const confirmed = await confirm(
     `Create and push signed tag ${tag} on main (${shortHead})? [y/N]`,

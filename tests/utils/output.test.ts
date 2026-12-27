@@ -14,7 +14,6 @@ import {
   renderResult,
 } from '../../src/utils/output';
 import type { Snapshot } from '../../src/types';
-
 const snapshot: Snapshot = {
   name: 'baseline',
   file: '/tmp/baseline.sql',
@@ -116,14 +115,12 @@ describe('renderResult', () => {
       connection: 'local',
       has_literal_password: true,
     };
-
     const plain = renderResult(result, false);
     const [, plainWarning = ''] = plain.split('\n');
 
     expect(plain).toStartWith('Config written: /app/.db-snapshots.json\n');
     expect(plainWarning).toContain('.db-snapshots.json');
     expect(plainWarning).toContain('version control');
-
     const colored = renderResult(result, true);
     const [, warningLine = ''] = colored.split('\n');
     const yellowAnsi = Bun.color('yellow', 'ansi');
@@ -190,12 +187,11 @@ describe('renderResult', () => {
       ...snapshot,
       name: 'manual',
     };
-
     const formatExpectedTime = (iso: string): string => {
       const { date, time } = localTimeParts(new Date(iso));
+
       return `${date} ${time.join(':')}`;
     };
-
     const table = renderResult(
       { kind: 'list', snapshots: [first, second] },
       false,
@@ -239,6 +235,7 @@ describe('disableColor', () => {
 describe('printResult', () => {
   test('prints non-empty rendered results to stdout', () => {
     const logSpy = spyOn(console, 'log').mockImplementation(() => {});
+
     disableColor();
 
     try {
@@ -273,6 +270,7 @@ describe('printError', () => {
     const writeSpy = spyOn(process.stderr, 'write').mockImplementation(
       () => true,
     );
+
     disableColor();
 
     try {
@@ -291,6 +289,7 @@ describe('printDiagnostic', () => {
     const writeSpy = spyOn(process.stderr, 'write').mockImplementation(
       () => true,
     );
+
     disableColor();
 
     try {

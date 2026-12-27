@@ -7,7 +7,6 @@ import { createCleanup } from '../../src/commands/cleanup';
 import type { CleanupResult } from '../../src/types';
 import { CONFIG_FILE_NAME } from '../../src/utils/find-config-file';
 import { formatSnapshotHeader } from '../../src/utils/snapshot-header';
-
 const ENTRYPOINT = path.join(import.meta.dir, '..', '..', 'index.ts');
 
 describe('commands/cleanup', () => {
@@ -80,7 +79,6 @@ describe('commands/cleanup', () => {
       connection: 'local',
       created: '2026-10-31T09:00:00Z',
     });
-
     const result = await runCleanup();
 
     expect(result.dry_run).toBe(false);
@@ -130,7 +128,6 @@ describe('commands/cleanup', () => {
       connection: 'staging',
       created: '2026-10-31T15:00:00Z',
     });
-
     const result = await runCleanup();
 
     expect(result.deleted.map((snapshot) => snapshot.name).sort()).toEqual([
@@ -177,7 +174,6 @@ describe('commands/cleanup', () => {
       connection: 'local',
       created: '2026-10-31T12:00:00Z',
     });
-
     const result = await runCleanup();
 
     expect(result.deleted.map((snapshot) => snapshot.name)).toEqual([
@@ -212,7 +208,6 @@ describe('commands/cleanup', () => {
       connection: 'local',
       created: '2026-10-31T12:00:00Z',
     });
-
     const result = await runCleanup();
 
     expect(result.deleted.map((snapshot) => snapshot.name)).toEqual([
@@ -242,7 +237,6 @@ describe('commands/cleanup', () => {
       connection: 'local',
       created: '2026-10-31T12:00:00Z',
     });
-
     const result = await runCleanup();
 
     expect(result.deleted.map((snapshot) => snapshot.name)).toEqual([
@@ -271,7 +265,6 @@ describe('commands/cleanup', () => {
       connection: 'read_replica',
       created: '2026-10-31T12:00:00Z',
     });
-
     const result = await runCleanup();
 
     expect(result.deleted.map((snapshot) => snapshot.name)).toEqual([
@@ -299,7 +292,6 @@ describe('commands/cleanup', () => {
       connection: 'local',
       created: '2026-10-31T11:00:00Z',
     });
-
     const result = await runCleanup();
 
     expect(result.deleted).toEqual([]);
@@ -336,7 +328,6 @@ describe('commands/cleanup', () => {
       connection: 'local',
       created: '2026-10-31T12:00:00Z',
     });
-
     const result = Bun.spawnSync(['bun', ENTRYPOINT, 'cleanup'], {
       cwd: root,
       stdin: 'ignore',
@@ -361,7 +352,6 @@ describe('commands/cleanup', () => {
       connection: 'local',
       created: '2026-10-31T11:00:00Z',
     });
-
     const result = Bun.spawnSync(['bun', ENTRYPOINT, 'cleanup'], {
       cwd: root,
       stdin: 'ignore',

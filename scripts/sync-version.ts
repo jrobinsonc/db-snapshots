@@ -5,12 +5,9 @@ import {
   failWithError,
   readPackageVersion,
 } from './release-utils';
-
 const CLI_ROOT_ARG_INDEX = 2;
-
 const SCHEMA_URL_PATTERN =
   /https:\/\/raw\.githubusercontent\.com\/jrobinsonc\/db-snapshots\/v[^/\s"]+\/db-snapshots\.schema\.json/g;
-
 const LATEST_RELEASE_LINK_PATTERN =
   /\[v[^\]\s]+ README\]\(https:\/\/github\.com\/jrobinsonc\/db-snapshots\/blob\/v[^/\s)]+\/README\.md\)/g;
 
@@ -80,7 +77,6 @@ export function syncVersion(rootDir: string = DEFAULT_ROOT_DIR): void {
       `Expected latest-release README link pattern was not found in ${readmePath}.`,
     );
   }
-
   const updated = readme
     .replaceAll(SCHEMA_URL_PATTERN, buildSchemaUrl(version))
     .replaceAll(LATEST_RELEASE_LINK_PATTERN, buildLatestReleaseLink(version));

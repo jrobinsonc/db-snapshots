@@ -5,17 +5,18 @@ import path from 'node:path';
 import { fuzz } from '../../src/fuzz/fuzz-parsers';
 import { UserError } from '../../src/utils/exceptions';
 import * as loadConfigModule from '../../src/utils/load-config';
-
 const CORPUS_DIR = path.join(import.meta.dir, 'corpus');
 const OVERSIZED_INPUT_BYTES = 8192;
 
 describe('fuzz/fuzz-parsers', () => {
   test('exercises every shared seed corpus file and CRLF Snapshot Header cleanly', () => {
     const entries = fs.readdirSync(CORPUS_DIR);
+
     expect(entries.length).toBeGreaterThan(0);
 
     for (const entry of entries) {
       const content = fs.readFileSync(path.join(CORPUS_DIR, entry));
+
       expect(() => fuzz(content)).not.toThrow();
     }
 

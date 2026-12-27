@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import pkg from '../package.json';
 import { listCommands } from '../src/commands';
 import { CONFIG_FILE_NAME } from '../src/utils/find-config-file';
-
 const ENTRYPOINT = join(import.meta.dir, '..', 'index.ts');
 
 interface CliOptions {
@@ -18,9 +17,9 @@ function runCliWithOptions(
   options: CliOptions = {},
 ): { exitCode: number; output: string } {
   const env = { ...process.env };
+
   delete env['NO_COLOR'];
   delete env['FORCE_COLOR'];
-
   const result = Bun.spawnSync(['bun', ENTRYPOINT, ...args], {
     cwd: options.cwd,
     stdin: 'ignore',
@@ -66,7 +65,6 @@ describe('cli help and version', () => {
     expect(exitCode).toBe(0);
     expect(output).toContain('dbs load');
     expect(output).not.toContain('dbs create');
-
     const deleteHelp = runCli('help', 'delete');
 
     expect(deleteHelp.exitCode).toBe(0);
@@ -79,7 +77,6 @@ describe('cli help and version', () => {
 
     expect(exitCode).toBe(0);
     expect(output).toContain('dbs create');
-
     const deleteHelp = runCli('delete', '--help');
 
     expect(deleteHelp.exitCode).toBe(0);
@@ -125,7 +122,6 @@ describe('cli --no-color', () => {
       fs.writeFileSync(join(storage, 'baseline.sql'), 'SELECT 1;\n');
       fs.writeFileSync(join(storage, 'other.sql'), 'SELECT 1;\n');
       fs.writeFileSync(join(storage, 'third.sql'), 'SELECT 1;\n');
-
       const colored = runCliWithOptions(['delete', 'baseline'], {
         cwd,
         env: { FORCE_COLOR: '1' },
@@ -168,7 +164,6 @@ describe('cli --no-color', () => {
       expect(Bun.stripANSI(colored.output)).toContain(
         'Error: Config file not found',
       );
-
       const plain = runCliWithOptions(['--no-color', 'list'], {
         cwd,
         env: { FORCE_COLOR: '1' },

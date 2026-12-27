@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_ROOT_DIR, failWithError } from './release-utils';
-
 const DEFAULT_CHANGELOG_PATH = path.join(DEFAULT_ROOT_DIR, 'CHANGELOG.md');
 const VERSION_ARG_INDEX = 2;
 const CHANGELOG_ARG_INDEX = 3;
@@ -25,10 +24,8 @@ export function extractChangelogSection(
   if (normalizedVersion === '') {
     throw new Error('A target release version is required.');
   }
-
   const targetHeading = `## ${normalizedVersion}`;
   const lines = changelogContent.replaceAll('\r\n', '\n').split('\n');
-
   let startLine = -1;
 
   for (const [index, line] of lines.entries()) {
@@ -43,7 +40,6 @@ export function extractChangelogSection(
       `Changelog section "${targetHeading}" was not found in CHANGELOG.md.`,
     );
   }
-
   const sectionLines: string[] = [];
 
   for (const line of lines.slice(startLine)) {
@@ -53,7 +49,6 @@ export function extractChangelogSection(
 
     sectionLines.push(line);
   }
-
   const body = sectionLines.join('\n').trim();
 
   if (body === '') {
@@ -80,7 +75,6 @@ if (import.meta.main) {
     if (!fs.existsSync(changelogPath)) {
       throw new Error(`CHANGELOG.md was not found at ${changelogPath}.`);
     }
-
     const changelogContent = fs.readFileSync(changelogPath, 'utf8');
     const notes = extractChangelogSection(changelogContent, version);
 
