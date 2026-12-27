@@ -131,7 +131,6 @@ export function parseConfig(
 ): ProjectConfig {
   const invalidConfig = (reason: string): UserError =>
     new UserError(`Invalid config ${configPath}: ${reason}.`, 'config_invalid');
-
   let parsed: unknown;
 
   try {

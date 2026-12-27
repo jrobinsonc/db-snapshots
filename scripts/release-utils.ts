@@ -178,7 +178,6 @@ export async function verifyCleanUpToDateMain(
     ['git', 'rev-parse', 'origin/main'],
     { cwd: rootDir },
   );
-
   const head = headResult.stdout.trim();
   const originMain = originMainResult.stdout.trim();
 
@@ -198,6 +197,7 @@ export async function verifyCleanUpToDateMain(
  */
 export function failWithError(error: unknown): never {
   const message = error instanceof Error ? error.message : String(error);
+
   process.stderr.write(`Error: ${message}\n`);
   process.exit(EXIT_FAILURE);
 }

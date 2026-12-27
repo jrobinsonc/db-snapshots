@@ -28,7 +28,6 @@ export function extractChangelogSection(
 
   const targetHeading = `## ${normalizedVersion}`;
   const lines = changelogContent.replaceAll('\r\n', '\n').split('\n');
-
   let startLine = -1;
 
   for (const [index, line] of lines.entries()) {

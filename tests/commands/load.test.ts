@@ -56,6 +56,7 @@ describe('commands/load', () => {
     header?: { driver: string; connection: string; created: string },
   ): string {
     fs.mkdirSync(storage, { recursive: true });
+
     const file = path.join(storage, `${name}.sql`);
     const content = header
       ? `${formatSnapshotHeader({
@@ -76,7 +77,6 @@ describe('commands/load', () => {
     const loadCalls: number[] = [];
     const asked: Question[][] = [];
     const progressMessages: string[] = [];
-
     const runner: ProcessRunner = {
       preflight(binary) {
         preflights.push(binary);
@@ -104,7 +104,6 @@ describe('commands/load', () => {
         return { stderr: '' };
       },
     };
-
     const baseDriver = createMysqlDriver({ runner, tempDir: () => root });
     const driver: Driver = {
       ...baseDriver,
@@ -117,7 +116,6 @@ describe('commands/load', () => {
         return baseDriver.load(connection, options);
       },
     };
-
     const load = createLoad({
       cwd: () => root,
       getDriver: () => driver,
@@ -163,9 +161,9 @@ describe('commands/load', () => {
         connection: 'analytics',
         created: '2026-10-31T12:00:00Z',
       });
+
       const { load, preflights, runs, dropAllCalls, loadCalls, asked } =
         createHarness();
-
       const error = await expectDriverMismatch(() =>
         load({ args: new Map<string | number, unknown>([[0, 'foreign']]) }),
       );
@@ -199,7 +197,6 @@ describe('commands/load', () => {
           return { picked };
         },
       });
-
     const error = await expectDriverMismatch(() => load({ args: new Map() }));
 
     expect(error.message).toContain('pg_backup');
@@ -217,9 +214,9 @@ describe('commands/load', () => {
       connection: 'analytics',
       created: '2026-10-31T12:00:00Z',
     });
+
     const { load, preflights, runs, dropAllCalls, loadCalls, asked } =
       createHarness();
-
     const error = await expectDriverMismatch(() =>
       load({
         args: new Map<string | number, unknown>([
@@ -280,13 +277,14 @@ describe('commands/load', () => {
 
   test('allows a Snapshot with the mysql Driver (shared by MySQL and MariaDB) and streams it', async () => {
     const sql = 'CREATE TABLE items (id INT);\n';
+
     writeSnapshot('mariadb_dump', sql, {
       driver: 'mysql',
       connection: 'mariadb_local',
       created: '2026-10-31T12:00:00Z',
     });
-    const { load, preflights, runs, dropAllCalls, loadCalls } = createHarness();
 
+    const { load, preflights, runs, dropAllCalls, loadCalls } = createHarness();
     const result = (await load({
       args: new Map<string | number, unknown>([[0, 'mariadb_dump']]),
     })) as LoadResult;
@@ -310,9 +308,10 @@ describe('commands/load', () => {
 
   test('skips the Driver check for headerless Snapshot files', async () => {
     const sql = 'CREATE TABLE legacy (id INT);\n';
-    writeSnapshot('foreign_headerless', sql);
-    const { load, preflights, runs, dropAllCalls, loadCalls } = createHarness();
 
+    writeSnapshot('foreign_headerless', sql);
+
+    const { load, preflights, runs, dropAllCalls, loadCalls } = createHarness();
     const result = (await load({
       args: new Map<string | number, unknown>([[0, 'foreign_headerless']]),
     })) as LoadResult;
@@ -404,10 +403,10 @@ describe('commands/load', () => {
       connection: 'local',
       created: '2026-10-31T21:30:00Z',
     });
+
     const { load, preflights, runs, dropAllCalls, loadCalls } = createHarness({
       tablesOutput: 'active_users\tVIEW\nusers\tBASE TABLE\n',
     });
-
     const result = (await load({
       args: new Map([[0, 'baseline']]),
     })) as LoadResult;
@@ -464,6 +463,7 @@ describe('commands/load', () => {
       tablesOutput: '',
       ask: async ([question]) => {
         defaultChoice = question?.default as Snapshot | undefined;
+
         const all = (await question?.source?.(undefined)) as SearchChoice[];
         const inquirerFiltered = (await question?.source?.(
           'old',
@@ -480,7 +480,6 @@ describe('commands/load', () => {
         return { picked: all[0]?.value as Snapshot };
       },
     });
-
     const result = (await load({ args: new Map() })) as LoadResult;
 
     expect(offeredNames).toEqual(['newer', 'older']);
@@ -563,6 +562,7 @@ describe('commands/load', () => {
     const { load, runs } = createHarness({
       ask: async ([question]) => {
         defaultChoice = question?.default as Snapshot | undefined;
+
         const all = (await question?.source?.(undefined)) as SearchChoice[];
         const filtered = (await question?.source?.('10-30')) as SearchChoice[];
 
@@ -572,7 +572,6 @@ describe('commands/load', () => {
         return { picked: filtered[0]?.value as Snapshot };
       },
     });
-
     const result = (await load({
       args: new Map([[0, 'local_2026-10']]),
     })) as LoadResult;
@@ -607,7 +606,6 @@ describe('commands/load', () => {
         );
       },
     });
-
     const error = await load({
       args: new Map([[0, 'local_2026']]),
     }).catch((caught: unknown) => caught);
@@ -634,7 +632,6 @@ describe('commands/load', () => {
         throw failure;
       },
     });
-
     const caught = await load({ args: new Map([[0, 'local']]) }).catch(
       (error: unknown) => error,
     );
@@ -677,7 +674,6 @@ describe('commands/load', () => {
 
   test('fails with snapshot_not_found when the Snapshot, empty name, or storage has no match', async () => {
     const { load, preflights } = createHarness();
-
     const missingNamed = await load({
       args: new Map([[0, 'missing']]),
     }).catch((caught: unknown) => caught);
@@ -711,12 +707,12 @@ describe('commands/load', () => {
       connection: 'local',
       created: '2026-10-31T21:30:00Z',
     });
+
     const { load, runs } = createHarness({
       onPreflight: (binary) => {
         throw new UserError(`Missing ${binary}`, 'missing_binary');
       },
     });
-
     const error = await load({ args: new Map([[0, 'baseline']]) }).catch(
       (caught: unknown) => caught,
     );

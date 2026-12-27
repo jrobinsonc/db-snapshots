@@ -140,7 +140,6 @@ export async function runReleasePrepare(
     ...deps.env,
     GITHUB_TOKEN: githubToken,
   };
-
   const stepCommands: string[][] = [
     ['bun', 'x', 'changeset', 'version'],
     ['bun', 'scripts/sync-version.ts'],
@@ -211,7 +210,6 @@ export async function runReleasePrepare(
       env: envWithToken,
     },
   );
-
   const prUrl = prResult.stdout.trim();
   const prLine =
     prUrl === ''

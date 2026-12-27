@@ -22,6 +22,7 @@ describe('utils/findConfigFile', () => {
 
   test('it finds the config in the start directory', () => {
     const config = path.join(root, CONFIG_FILE_NAME);
+
     fs.writeFileSync(config, '{}');
 
     expect(findConfigFile(root)).toEqual(config);
@@ -30,6 +31,7 @@ describe('utils/findConfigFile', () => {
   test('it finds the config from a nested subdirectory', () => {
     const config = path.join(root, CONFIG_FILE_NAME);
     const nested = path.join(root, 'a', 'b');
+
     fs.mkdirSync(nested, { recursive: true });
     fs.writeFileSync(config, '{}');
 
@@ -39,6 +41,7 @@ describe('utils/findConfigFile', () => {
   test('it prefers the nearest config', () => {
     const nested = path.join(root, 'a');
     const nearest = path.join(nested, CONFIG_FILE_NAME);
+
     fs.mkdirSync(nested);
     fs.writeFileSync(path.join(root, CONFIG_FILE_NAME), '{}');
     fs.writeFileSync(nearest, '{}');

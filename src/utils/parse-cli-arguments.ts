@@ -74,7 +74,6 @@ export default function parseCliArguments(
   splitCommaSeparatedValues(optionDefinitions, parsed);
 
   const positionals = Array.isArray(parsed._) ? parsed._.slice(1) : [];
-
   const map: CliArguments = new Map();
 
   for (const [index, value] of positionals.entries()) {

@@ -1,5 +1,6 @@
 [lint]
 typeAware = true
+plugins = ["@stylistic/eslint-plugin"]
 
 [lint.rules]
 eqeqeq = "warn"
@@ -7,6 +8,18 @@ eqeqeq = "warn"
 "no-magic-numbers" = ["warn", { ignore = [0] }]
 "unicorn/custom-error-definition" = "error"
 "unicorn/no-process-exit" = "off" # This is a CLI app.
+"no-var" = "error"
+# A blank line before and after each group of `const` and `let` lines, none inside a group.
+"@stylistic/padding-line-between-statements" = [
+  "error",
+  { blankLine = "always", prev = ["const", "let", { selector = "ExportNamedDeclaration[declaration.kind=/^(const|let)$/]" }], next = "*" },
+  { blankLine = "always", prev = "*", next = [
+    "const",
+    "let",
+    { selector = "ExportNamedDeclaration[declaration.kind=/^(const|let)$/]" },
+  ] },
+  { blankLine = "never", prev = ["const", "let", { selector = "ExportNamedDeclaration[declaration.kind=/^(const|let)$/]" }], next = ["const", "let", { selector = "ExportNamedDeclaration[declaration.kind=/^(const|let)$/]" }] },
+]
 
 [fmt]
 semi = true

@@ -12,10 +12,12 @@ const OVERSIZED_INPUT_BYTES = 8192;
 describe('fuzz/fuzz-parsers', () => {
   test('exercises every shared seed corpus file and CRLF Snapshot Header cleanly', () => {
     const entries = fs.readdirSync(CORPUS_DIR);
+
     expect(entries.length).toBeGreaterThan(0);
 
     for (const entry of entries) {
       const content = fs.readFileSync(path.join(CORPUS_DIR, entry));
+
       expect(() => fuzz(content)).not.toThrow();
     }
 

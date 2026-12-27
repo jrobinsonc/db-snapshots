@@ -22,7 +22,6 @@ describe('utils/parseCliArguments', () => {
     const options = {
       flag: { type: 'boolean' },
     };
-
     const [cmd, args] = parseCliArguments(['create', '--flag'], options);
 
     expect(cmd).toEqual('create');
@@ -33,7 +32,6 @@ describe('utils/parseCliArguments', () => {
     const options = {
       flag: { type: 'string' },
     };
-
     const [cmd, args] = parseCliArguments(['create', '--flag=value'], options);
 
     expect(cmd).toEqual('create');
@@ -44,7 +42,6 @@ describe('utils/parseCliArguments', () => {
     const options = {
       flag: { type: 'string' },
     };
-
     const [cmd, args] = parseCliArguments(
       ['create', '--flag', 'value'],
       options,
@@ -58,7 +55,6 @@ describe('utils/parseCliArguments', () => {
     const options = {
       tables: { type: 'string', array: true },
     };
-
     const [cmd, args] = parseCliArguments(
       ['create', '--tables', 'users', '--tables', 'posts'],
       options,
@@ -72,7 +68,6 @@ describe('utils/parseCliArguments', () => {
     const options = {
       tables: { type: 'string', array: true },
     };
-
     const [cmd, args] = parseCliArguments(
       ['create', '--tables=users,posts'],
       options,
@@ -86,7 +81,6 @@ describe('utils/parseCliArguments', () => {
     const options = {
       'disable-keys': { type: 'boolean' },
     };
-
     const [cmd, args] = parseCliArguments(
       ['create', '--no-disable-keys'],
       options,

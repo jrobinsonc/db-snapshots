@@ -17,6 +17,7 @@ describe('version sync and README version parity', () => {
 
   function makeTempRepo(version: string, readmeContent: string): string {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbs-version-sync-'));
+
     tempDirs.push(dir);
 
     fs.writeFileSync(
@@ -73,6 +74,7 @@ describe('version sync and README version parity', () => {
     syncVersion(dir);
 
     const updated = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
+
     expect(updated).toContain(
       '[v0.4.2 README](https://github.com/jrobinsonc/db-snapshots/blob/v0.4.2/README.md)',
     );
@@ -158,10 +160,12 @@ describe('version sync and README version parity', () => {
     });
 
     expect(validRun.exitCode).toBe(0);
+
     const syncedReadme = fs.readFileSync(
       path.join(validDir, 'README.md'),
       'utf8',
     );
+
     expect(syncedReadme).toContain(
       '[v1.2.3 README](https://github.com/jrobinsonc/db-snapshots/blob/v1.2.3/README.md)',
     );

@@ -18,6 +18,7 @@ function runCliWithOptions(
   options: CliOptions = {},
 ): { exitCode: number; output: string } {
   const env = { ...process.env };
+
   delete env['NO_COLOR'];
   delete env['FORCE_COLOR'];
 

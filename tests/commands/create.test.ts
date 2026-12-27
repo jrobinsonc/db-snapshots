@@ -22,7 +22,6 @@ const ENTRYPOINT = path.join(import.meta.dir, '..', '..', 'index.ts');
 const EXIT_INTERRUPTED = 130;
 const PARTIAL_WAIT_TIMEOUT_MS = 5000;
 const PARTIAL_POLL_INTERVAL_MS = 10;
-
 /** A fixed local-time instant: 31 Oct 2026, 21:30:00. */
 const NOW = new Date(2026, 9, 31, 21, 30, 0);
 
@@ -57,7 +56,6 @@ function createHarness(options: HarnessOptions) {
   const exitCodes: number[] = [];
   const progressMessages: string[] = [];
   const signals = new EventEmitter();
-
   const runner: ProcessRunner = options.runner ?? {
     preflight(binary) {
       preflights.push(binary);
@@ -67,7 +65,6 @@ function createHarness(options: HarnessOptions) {
     },
     run: unused as ProcessRunner['run'],
   };
-
   const driver: Driver = options.driver ?? {
     name: 'mysql',
     binaries: { dump: 'mysqldump', load: 'mysql' },
@@ -85,7 +82,6 @@ function createHarness(options: HarnessOptions) {
       await dumpOptions.stdout(streamOf(options.dumpBody ?? 'SELECT 1;\n'));
     },
   };
-
   const create = createCreate({
     ask: async <Answers>(questions: Question[]) => {
       asked.push(questions);
@@ -152,7 +148,9 @@ describe('commands/create', () => {
     extension: '.sql' | '.sql.gz' = '.sql',
   ): string {
     fs.mkdirSync(storage, { recursive: true });
+
     const file = path.join(storage, `${name}${extension}`);
+
     fs.writeFileSync(file, content);
     return file;
   }
@@ -174,9 +172,7 @@ describe('commands/create', () => {
       root,
       dumpBody: 'CREATE TABLE t;\n',
     });
-
     const result = await invoke(create, 'baseline');
-
     const file = path.join(storage, 'baseline.sql');
     const [headerLine] = fs.readFileSync(file, 'utf8').split('\n');
 
@@ -201,7 +197,6 @@ describe('commands/create', () => {
 
   test('keeps a Named Snapshot exact when all characters are in [A-Za-z0-9._-]', async () => {
     const { create } = createHarness({ root });
-
     const result = await invoke(create, 'Release_1.2.0--rc-1');
 
     expect(result).toMatchObject({
@@ -214,7 +209,6 @@ describe('commands/create', () => {
 
   test('sanitizes characters outside [A-Za-z0-9._-] to - without collapsing or trimming', async () => {
     const { create } = createHarness({ root });
-
     const slashResult = await invoke(create, 'Release 1.2/final');
     const spacedResult = await invoke(create, '  Release 1.2 / final@prod:1  ');
 
@@ -234,7 +228,6 @@ describe('commands/create', () => {
 
   test('names an Automatic Snapshot after the Connection and creation time', async () => {
     const { create } = createHarness({ root });
-
     const result = await invoke(create);
 
     expect(result).toMatchObject({
@@ -256,8 +249,8 @@ describe('commands/create', () => {
         },
       }),
     );
-    const { create, asked, dumps } = createHarness({ root });
 
+    const { create, asked, dumps } = createHarness({ root });
     const result = await invoke(create);
 
     expect(asked).toEqual([]);
@@ -282,11 +275,11 @@ describe('commands/create', () => {
         },
       }),
     );
+
     const { create, asked, dumps } = createHarness({
       root,
       ask: async () => ({ name: 'analytics' }),
     });
-
     const result = await invoke(create, 'baseline');
 
     expect(asked).toHaveLength(1);
@@ -309,7 +302,6 @@ describe('commands/create', () => {
 
   test('refuses an empty Snapshot Name as a usage error', async () => {
     const { create, dumps } = createHarness({ root });
-
     const error = await invoke(create, '').catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(UserError);
@@ -321,7 +313,6 @@ describe('commands/create', () => {
     'rejects Snapshot Name %p with a leading dot',
     async (badName) => {
       const { create, dumps } = createHarness({ root });
-
       const error = await invoke(create, badName).catch(
         (caught: unknown) => caught,
       );
@@ -339,7 +330,6 @@ describe('commands/create', () => {
       root,
       confirmAnswer: false,
     });
-
     const result = await invoke(create, 'baseline');
 
     expect(result).toBeUndefined();
@@ -357,7 +347,6 @@ describe('commands/create', () => {
       dumpBody: 'NEW DUMP\n',
       confirmAnswer: true,
     });
-
     const result = await invoke(create, 'baseline');
 
     expect(confirmations).toHaveLength(1);
@@ -382,7 +371,6 @@ describe('commands/create', () => {
         root,
         confirm: prompter.confirm,
       });
-
       const result = await invoke(create, 'baseline');
 
       expect(result).toBeUndefined();
@@ -402,8 +390,8 @@ describe('commands/create', () => {
   test('detects an existing .sql.gz Snapshot, leaves it untouched when declined, and removes it when confirmed', async () => {
     const gzFile = writeExisting('baseline', 'OLD GZ DUMP\n', '.sql.gz');
     const sqlFile = path.join(storage, 'baseline.sql');
-
     const declined = createHarness({ root, confirmAnswer: false });
+
     expect(await invoke(declined.create, 'baseline')).toBeUndefined();
     expect(declined.confirmations).toHaveLength(1);
     expect(declined.dumps).toHaveLength(0);
@@ -431,7 +419,6 @@ describe('commands/create', () => {
       dumpBody: 'NEW DUMP\n',
       confirmAnswer: true,
     });
-
     const result = await invoke(create, 'baseline');
 
     expect(confirmations).toHaveLength(1);
@@ -445,7 +432,6 @@ describe('commands/create', () => {
     const gzFile = writeExisting('baseline', 'OLD GZ\n', '.sql.gz');
     const sqlFile = path.join(storage, 'baseline.sql');
     const partialFile = `${sqlFile}.partial`;
-
     const { create } = createHarness({
       root,
       confirmAnswer: true,
@@ -458,7 +444,6 @@ describe('commands/create', () => {
         );
       },
     });
-
     const error = await invoke(create, 'baseline').catch(
       (caught: unknown) => caught,
     );
@@ -482,7 +467,6 @@ describe('commands/create', () => {
         root,
         confirm: prompter.confirm,
       });
-
       const error = await invoke(create, 'baseline').catch(
         (caught: unknown) => caught,
       );
@@ -502,7 +486,6 @@ describe('commands/create', () => {
       root,
       preflightError: missing,
     });
-
     const error = await invoke(create, 'baseline').catch(
       (caught: unknown) => caught,
     );
@@ -516,8 +499,8 @@ describe('commands/create', () => {
 
   test('fails on a missing project config before the dump binary is checked', async () => {
     fs.rmSync(path.join(root, CONFIG_FILE_NAME));
-    const { create, preflights, dumps } = createHarness({ root });
 
+    const { create, preflights, dumps } = createHarness({ root });
     const error = await invoke(create, 'baseline').catch(
       (caught: unknown) => caught,
     );
@@ -534,7 +517,6 @@ describe('commands/create', () => {
     let sawPartialDuringDump = false;
     let sawFinalDuringDump = false;
     let partialContentDuringDump = '';
-
     const { create } = createHarness({
       root,
       onDump: async (_connection, dumpOptions) => {
@@ -544,7 +526,6 @@ describe('commands/create', () => {
         partialContentDuringDump = fs.readFileSync(partialFile, 'utf8');
       },
     });
-
     const result = await invoke(create, 'baseline');
 
     expect(sawPartialDuringDump).toBe(true);
@@ -586,7 +567,6 @@ describe('commands/create', () => {
     });
     const driver = createMysqlDriver({ runner, tempDir: () => root });
     const { create } = createHarness({ root, driver, runner });
-
     const error = await invoke(create, 'baseline').catch(
       (caught: unknown) => caught,
     );
@@ -601,7 +581,6 @@ describe('commands/create', () => {
   test('removes <file>.partial and leaves an existing Snapshot intact when an overwrite fails', async () => {
     const file = writeExisting('baseline', 'OLD DUMP\n');
     const partialFile = `${file}.partial`;
-
     const { create } = createHarness({
       root,
       confirmAnswer: true,
@@ -614,7 +593,6 @@ describe('commands/create', () => {
         );
       },
     });
-
     const error = await invoke(create, 'baseline').catch(
       (caught: unknown) => caught,
     );
@@ -629,7 +607,6 @@ describe('commands/create', () => {
   test('removes <file>.partial when writing the dump stream fails mid-stream', async () => {
     const file = path.join(storage, 'baseline.sql');
     const partialFile = `${file}.partial`;
-
     const { create } = createHarness({
       root,
       onDump: async (_connection, dumpOptions) => {
@@ -645,7 +622,6 @@ describe('commands/create', () => {
         await dumpOptions.stdout(failingStream);
       },
     });
-
     const error = await invoke(create, 'baseline').catch(
       (caught: unknown) => caught,
     );
@@ -659,7 +635,6 @@ describe('commands/create', () => {
   test('removes <file>.partial and exits 130 when interrupted by SIGINT', async () => {
     const file = path.join(storage, 'baseline.sql');
     const partialFile = `${file}.partial`;
-
     const { create, exitCodes, signals } = createHarness({
       root,
       onDump: async (_connection, dumpOptions) => {
@@ -668,7 +643,6 @@ describe('commands/create', () => {
         signals.emit('SIGINT', 'SIGINT');
       },
     });
-
     const result = await invoke(create, 'baseline');
 
     expect(result).toBeUndefined();
@@ -710,7 +684,6 @@ describe('commands/create', () => {
         PATH: `${binDir}:${process.env['PATH'] ?? ''}`,
       },
     });
-
     const deadline = Date.now() + PARTIAL_WAIT_TIMEOUT_MS;
 
     while (

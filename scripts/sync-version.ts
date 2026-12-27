@@ -7,10 +7,8 @@ import {
 } from './release-utils';
 
 const CLI_ROOT_ARG_INDEX = 2;
-
 const SCHEMA_URL_PATTERN =
   /https:\/\/raw\.githubusercontent\.com\/jrobinsonc\/db-snapshots\/v[^/\s"]+\/db-snapshots\.schema\.json/g;
-
 const LATEST_RELEASE_LINK_PATTERN =
   /\[v[^\]\s]+ README\]\(https:\/\/github\.com\/jrobinsonc\/db-snapshots\/blob\/v[^/\s)]+\/README\.md\)/g;
 

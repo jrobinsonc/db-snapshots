@@ -20,6 +20,7 @@ describe('release-tag', () => {
 
   function makeTempRepo(version: string = '0.2.0'): string {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbs-release-tag-'));
+
     tempDirs.push(dir);
 
     fs.writeFileSync(
@@ -78,6 +79,7 @@ describe('release-tag', () => {
       writeStdout: () => {},
       exec: (command) => {
         const cmd = command.join(' ');
+
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
           return { exitCode: 0, stdout: 'main\n', stderr: '' };
         }
@@ -111,6 +113,7 @@ describe('release-tag', () => {
       writeStdout: () => {},
       exec: (command) => {
         const cmd = command.join(' ');
+
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
           return { exitCode: 0, stdout: 'main\n', stderr: '' };
         }
@@ -147,7 +150,6 @@ describe('release-tag', () => {
     const dir = makeTempRepo('0.2.0');
     const calls: RecordedCall[] = [];
     const outputChunks: string[] = [];
-
     const deps: ReleaseTagDeps = {
       rootDir: dir,
       confirm: async (promptText) => {
@@ -160,7 +162,9 @@ describe('release-tag', () => {
       },
       exec: (command, options): ExecResult => {
         calls.push({ command, options });
+
         const cmd = command.join(' ');
+
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
           return { exitCode: 0, stdout: 'main\n', stderr: '' };
         }
@@ -187,6 +191,7 @@ describe('release-tag', () => {
     await runReleaseTag(deps);
 
     const commandStrings = calls.map((c) => c.command.join(' '));
+
     expect(commandStrings).not.toContain('git tag -s v0.2.0 -m v0.2.0');
     expect(commandStrings).not.toContain('git push origin v0.2.0');
     expect(outputChunks.join('')).toMatch(/abort|cancel/i);
@@ -196,7 +201,6 @@ describe('release-tag', () => {
     const dir = makeTempRepo('0.2.0');
     const calls: RecordedCall[] = [];
     const outputChunks: string[] = [];
-
     const deps: ReleaseTagDeps = {
       rootDir: dir,
       confirm: async () => true,
@@ -205,7 +209,9 @@ describe('release-tag', () => {
       },
       exec: (command, options): ExecResult => {
         calls.push({ command, options });
+
         const cmd = command.join(' ');
+
         if (cmd === 'git symbolic-ref --quiet --short HEAD') {
           return { exitCode: 0, stdout: 'main\n', stderr: '' };
         }

@@ -3,9 +3,7 @@
  * shorter; this bounds the read on a headerless file with a long first line.
  */
 const MAX_HEADER_BYTES = 4096;
-
 const NEWLINE = 0x0a;
-
 /** Matches the line {@link formatSnapshotHeader} writes. */
 const HEADER_PATTERN =
   /^-- db-snapshots: driver=(\S+) connection=(.+) created=(\S+)$/;

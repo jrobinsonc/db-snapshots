@@ -45,6 +45,7 @@ describe('commands/delete', () => {
     header?: { driver: string; connection: string; created: string },
   ): string {
     fs.mkdirSync(storage, { recursive: true });
+
     const file = path.join(storage, `${name}.sql`);
     const content = header
       ? `${formatSnapshotHeader({
@@ -62,7 +63,6 @@ describe('commands/delete', () => {
     const asked: Question[][] = [];
     const confirmations: string[] = [];
     const progressMessages: string[] = [];
-
     const del = createDelete({
       cwd: () => root,
       progress: options.omitProgress
@@ -100,7 +100,6 @@ describe('commands/delete', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
-
     const { del, asked, confirmations, progressMessages } = createHarness();
     const result = (await del({
       args: new Map([[0, 'app']]),
@@ -128,7 +127,6 @@ describe('commands/delete', () => {
       connection: 'local',
       created: '2026-10-31T21:30:00Z',
     });
-
     const { del, asked, confirmations, progressMessages } = createHarness({
       confirm: async () => true,
     });
@@ -157,14 +155,13 @@ describe('commands/delete', () => {
       connection: 'local',
       created: '2026-10-31T21:30:00Z',
     });
-
     const errorSpy = spyOn(console, 'error').mockImplementation(() => {});
+
     try {
       const { del } = createHarness({
         omitProgress: true,
         confirm: async () => true,
       });
-
       const result = (await del({
         args: new Map([[0, '21-30']]),
       })) as DeleteResult;
@@ -185,7 +182,6 @@ describe('commands/delete', () => {
       connection: 'local',
       created: '2026-10-31T21:30:00Z',
     });
-
     const { del, confirmations } = createHarness({
       confirm: async () => false,
     });
@@ -216,13 +212,13 @@ describe('commands/delete', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
-
     let offeredNames: string[] = [];
     let filteredNames: string[] = [];
     let defaultChoice: Snapshot | undefined;
     const { del, confirmations } = createHarness({
       ask: async ([question]) => {
         defaultChoice = question?.default as Snapshot | undefined;
+
         const all = (await question?.source?.(undefined)) as SearchChoice[];
         const filtered = (await question?.source?.('10-30')) as SearchChoice[];
 
@@ -233,7 +229,6 @@ describe('commands/delete', () => {
       },
       confirm: async () => true,
     });
-
     const result = (await del({
       args: new Map([[0, 'local_2026-10']]),
     })) as DeleteResult;
@@ -267,7 +262,6 @@ describe('commands/delete', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
-
     const { del, confirmations } = createHarness({
       ask: () => {
         throw new UserError(
@@ -276,7 +270,6 @@ describe('commands/delete', () => {
         );
       },
     });
-
     const error = await del({
       args: new Map([[0, 'local_2026']]),
     }).catch((caught: unknown) => caught);
@@ -303,19 +296,19 @@ describe('commands/delete', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
-
     let offeredNames: string[] = [];
     let defaultChoice: Snapshot | undefined;
     const { del, confirmations } = createHarness({
       ask: async ([question]) => {
         defaultChoice = question?.default as Snapshot | undefined;
+
         const all = (await question?.source?.(undefined)) as SearchChoice[];
+
         offeredNames = all.map((choice) => choice.name);
 
         return { picked: all[0]?.value as Snapshot };
       },
     });
-
     const result = (await del({ args: new Map() })) as DeleteResult;
 
     expect(offeredNames).toEqual(['newer', 'older']);
@@ -335,7 +328,6 @@ describe('commands/delete', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
-
     const { del } = createHarness({
       ask: () => {
         throw new UserError(
@@ -344,7 +336,6 @@ describe('commands/delete', () => {
         );
       },
     });
-
     const error = await del({ args: new Map() }).catch(
       (caught: unknown) => caught,
     );
@@ -356,7 +347,6 @@ describe('commands/delete', () => {
 
   test('fails with snapshot_not_found when the Snapshot, empty name, or storage has no match', async () => {
     const { del } = createHarness();
-
     const missingNamed = await del({
       args: new Map([[0, 'missing']]),
     }).catch((caught: unknown) => caught);
@@ -400,9 +390,7 @@ describe('commands/delete', () => {
       created: '2026-10-31T12:00:00Z',
     });
     const headerlessFile = writeSnapshot('legacy_dump');
-
     const { del, asked } = createHarness();
-
     const deletedForeign = (await del({
       args: new Map([[0, 'pg_backup']]),
     })) as DeleteResult;
@@ -423,7 +411,6 @@ describe('commands/delete', () => {
       connection: 'local',
       created: '2026-10-31T21:30:00Z',
     });
-
     const result = Bun.spawnSync(['bun', ENTRYPOINT, 'delete', 'baseline'], {
       cwd: root,
       stdin: 'ignore',
@@ -446,7 +433,6 @@ describe('commands/delete', () => {
       connection: 'local',
       created: '2026-10-31T10:00:00Z',
     });
-
     const singleSubstring = Bun.spawnSync(
       ['bun', ENTRYPOINT, 'delete', 'older'],
       {

@@ -5,7 +5,6 @@ type Color = 'red' | 'green' | 'yellow';
 
 /** Shown for a value a headerless Snapshot does not record. */
 const UNKNOWN = '—';
-
 const BYTES_PER_UNIT = 1024;
 const SIZE_UNITS = ['B', 'KiB', 'MiB', 'GiB', 'TiB'] as const;
 

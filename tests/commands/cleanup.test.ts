@@ -37,6 +37,7 @@ describe('commands/cleanup', () => {
     header?: { driver: string; connection: string; created: string },
   ): string {
     fs.mkdirSync(storage, { recursive: true });
+
     const file = path.join(storage, `${name}.sql`);
     const content = header
       ? `${formatSnapshotHeader({

@@ -30,6 +30,7 @@ describe('utils/snapshot-repository', () => {
     header?: { driver: string; connection: string; created: string },
   ): string {
     fs.mkdirSync(storage, { recursive: true });
+
     const file = path.join(storage, `${name}.sql`);
     const content = header
       ? `${formatSnapshotHeader({
@@ -45,6 +46,7 @@ describe('utils/snapshot-repository', () => {
 
   test('ignores missing storage, non-sql files, and subdirectories, and orders newest first with alphabetical tie-breaking', async () => {
     const missing = path.join(storage, 'does-not-exist');
+
     expect(await listSnapshots(missing)).toEqual([]);
     expect(await findSnapshot(missing, 'anything')).toBeUndefined();
 
@@ -67,6 +69,7 @@ describe('utils/snapshot-repository', () => {
     });
 
     const snapshots = await listSnapshots(storage);
+
     expect(snapshots.map((snapshot) => snapshot.name)).toEqual([
       'newest',
       'alpha',
@@ -99,7 +102,6 @@ describe('utils/snapshot-repository', () => {
         throw new Error('Unexpected prompt');
       },
     });
-
     const snapshot = await resolveSnapshot(storage, 'prod');
 
     expect(snapshot.name).toBe('prod');
@@ -120,13 +122,13 @@ describe('utils/snapshot-repository', () => {
     });
 
     const errorSpy = spyOn(console, 'error').mockImplementation(() => {});
+
     try {
       const resolveSnapshot = createSnapshotResolver({
         ask: async () => {
           throw new Error('Unexpected prompt');
         },
       });
-
       const snapshot = await resolveSnapshot(storage, '21-30');
 
       expect(snapshot.name).toBe('local_2026-10-31_21-30-00');
@@ -169,7 +171,6 @@ describe('utils/snapshot-repository', () => {
         return { picked: filteredChoices[0]?.value as Snapshot } as never;
       },
     });
-
     const snapshot = await resolveSnapshot(storage, 'release');
 
     expect(defaultCandidate?.name).toBe('release_2');
@@ -198,7 +199,6 @@ describe('utils/snapshot-repository', () => {
         throw new UserError('stdin is not a terminal', 'input_required');
       },
     });
-
     const error = await resolveSnapshot(storage, 'release').catch(
       (caught: unknown) => caught,
     );
@@ -221,22 +221,24 @@ describe('utils/snapshot-repository', () => {
         throw new UserError('stdin is not a terminal', 'input_required');
       },
     });
-
     const missing = await resolveSnapshot(storage, 'unknown').catch(
       (caught: unknown) => caught,
     );
+
     expect(missing).toBeInstanceOf(UserError);
     expect((missing as UserError).code).toBe('snapshot_not_found');
 
     const empty = await resolveSnapshot(storage, '').catch(
       (caught: unknown) => caught,
     );
+
     expect(empty).toBeInstanceOf(UserError);
     expect((empty as UserError).code).toBe('snapshot_not_found');
 
     const noName = await resolveSnapshot(storage).catch(
       (caught: unknown) => caught,
     );
+
     expect(noName).toBeInstanceOf(UserError);
     expect((noName as UserError).code).toBe('input_required');
   });

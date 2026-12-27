@@ -65,11 +65,9 @@ async function defaultConfirm(promptText: string): Promise<boolean> {
  */
 export async function runReleaseTag(deps: ReleaseTagDeps): Promise<void> {
   const { rootDir, exec, confirm, writeStdout } = deps;
-
   const head = await verifyCleanUpToDateMain(exec, rootDir, 'release:tag');
   const version = readPackageVersion(rootDir);
   const tag = `v${version}`;
-
   const localTag = await exec(
     ['git', 'rev-parse', '-q', '--verify', `refs/tags/${tag}`],
     { cwd: rootDir },

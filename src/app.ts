@@ -11,7 +11,6 @@ import {
 import parseCliArguments from './utils/parse-cli-arguments';
 
 const CLI_ARGUMENT_OFFSET = 2;
-
 const EXIT_USER_ERROR = 1;
 const EXIT_USAGE_ERROR = 2;
 const EXIT_INTERRUPTED = 130;
@@ -22,7 +21,6 @@ process.on('SIGINT', () => {
 
 try {
   const rawArguments = process.argv.slice(CLI_ARGUMENT_OFFSET);
-
   // `--no-color` is global: strip it so commands' strict option parsing
   // doesn't reject it.
   const commandLineArguments = rawArguments.filter(
@@ -81,7 +79,6 @@ try {
     commandLineArguments,
     command.options,
   );
-
   const result = await command.run({ args: commandArguments });
 
   if (result) {

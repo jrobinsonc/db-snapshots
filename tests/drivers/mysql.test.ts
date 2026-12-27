@@ -44,6 +44,7 @@ describe('drivers/mysql', () => {
 
         if (extraFileArg !== undefined) {
           const filePath = extraFileArg.slice('--defaults-extra-file='.length);
+
           call.optionsFileMode = fs.statSync(filePath).mode & PERMISSION_MASK;
           call.optionsFileContent = fs.readFileSync(filePath, 'utf8');
         }
@@ -61,7 +62,6 @@ describe('drivers/mysql', () => {
         return { stderr: '' };
       },
     };
-
     const driver = createMysqlDriver({ runner, tempDir: () => tempRoot });
 
     return { driver, calls };
@@ -82,6 +82,7 @@ describe('drivers/mysql', () => {
       await driver.dropAllStatements(connection);
 
       expect(calls).toHaveLength(1);
+
       const [call] = calls;
       const [binary, defaultsArg, ...rest] = call?.command ?? [];
 
@@ -115,7 +116,6 @@ describe('drivers/mysql', () => {
         password: 'secret',
         database: 'app_db',
       };
-
       const error = await driver
         .dropAllStatements(connection)
         .catch((caught: unknown) => caught);
@@ -148,7 +148,6 @@ describe('drivers/mysql', () => {
           'users\tBASE TABLE',
         ].join('\n'),
       );
-
       const sql = await driver.dropAllStatements({
         driver: 'mysql',
         database: 'app_db',
@@ -166,7 +165,6 @@ describe('drivers/mysql', () => {
 
     test('emits only DROP TABLE when there are no views', async () => {
       const { driver } = setupRunner('orders\tBASE TABLE\nusers\tBASE TABLE\n');
-
       const sql = await driver.dropAllStatements({
         driver: 'mysql',
         database: 'app_db',
@@ -183,7 +181,6 @@ describe('drivers/mysql', () => {
 
     test('emits only DROP VIEW when there are no tables', async () => {
       const { driver } = setupRunner('active_users\tVIEW\n');
-
       const sql = await driver.dropAllStatements({
         driver: 'mysql',
         database: 'app_db',
@@ -200,7 +197,6 @@ describe('drivers/mysql', () => {
 
     test('returns an empty string when the database has no tables or views', async () => {
       const { driver } = setupRunner('');
-
       const sql = await driver.dropAllStatements({
         driver: 'mysql',
         database: 'app_db',
@@ -213,7 +209,6 @@ describe('drivers/mysql', () => {
       const { driver } = setupRunner(
         ['my`view\tVIEW', 'weird`table\tBASE TABLE'].join('\n'),
       );
-
       const sql = await driver.dropAllStatements({
         driver: 'mysql',
         database: 'app_db',

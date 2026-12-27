@@ -80,8 +80,10 @@ function runInstaller(
 
     const urlMap: Record<string, string> = {};
     let idx = 0;
+
     for (const [url, body] of Object.entries(options.urls ?? {})) {
       const filePath = join(fixturesDir, `fixture-${idx}`);
+
       fs.writeFileSync(filePath, body);
       urlMap[url] = filePath;
       idx += 1;
@@ -89,6 +91,7 @@ function runInstaller(
 
     const unameS = options.unameS ?? 'Linux';
     const unameM = options.unameM ?? 'x86_64';
+
     writeExecutable(
       join(stubBin, 'uname'),
       `#!/bin/sh
@@ -112,6 +115,7 @@ exit 99
     const mapLines = Object.entries(urlMap)
       .map(([url, filePath]) => `${url}\t${filePath}`)
       .join('\n');
+
     fs.writeFileSync(urlMapFile, mapLines ? `${mapLines}\n` : '');
 
     writeExecutable(
@@ -153,11 +157,9 @@ fi
       ...(options.extraPath ?? []),
       ...(options.basePath ?? ['/usr/bin', '/bin']),
     ];
-
     const scriptContent = fs.existsSync(INSTALL_SCRIPT)
       ? fs.readFileSync(INSTALL_SCRIPT)
       : '';
-
     const proc = Bun.spawnSync(
       ['/bin/sh', '-s', '--', ...(options.args ?? [])],
       {
@@ -169,7 +171,6 @@ fi
         },
       },
     );
-
     const requestedUrls = fs.existsSync(urlLog)
       ? fs.readFileSync(urlLog, 'utf8').trim().split('\n').filter(Boolean)
       : [];
@@ -209,10 +210,12 @@ describe('install.sh', () => {
           expect(requestedUrls).toContain(`${LATEST_BASE}/checksums.txt`);
 
           const installedPath = join(homeDir, '.local', 'bin', 'dbs');
+
           expect(fs.existsSync(installedPath)).toBe(true);
           expect(fs.readFileSync(installedPath, 'utf8')).toBe(binaryBody);
 
           const mode = fs.statSync(installedPath).mode;
+
           expect(mode & 0o111).not.toBe(0);
         },
       );
@@ -232,6 +235,7 @@ describe('install.sh', () => {
         },
         setup: (homeDir) => {
           const binDir = join(homeDir, '.local', 'bin');
+
           fs.mkdirSync(binDir, { recursive: true });
           writeExecutable(join(binDir, 'dbs'), 'existing binary');
         },
@@ -402,6 +406,7 @@ describe('install.sh', () => {
     withTempDir('dbs-path-', (root) => {
       const installDir = join(root, 'bin');
       const siblingPrefixDir = `${installDir}2`;
+
       fs.mkdirSync(siblingPrefixDir, { recursive: true });
 
       runInstaller(
@@ -426,6 +431,7 @@ describe('install.sh', () => {
 
     withTempDir('dbs-path-', (root) => {
       const installDir = join(root, 'bin');
+
       fs.mkdirSync(installDir, { recursive: true });
 
       runInstaller(
@@ -488,6 +494,7 @@ describe('install.sh', () => {
 
     withTempDir('dbs-shasum-', (root) => {
       const restrictedBin = join(root, 'sysbin');
+
       fs.mkdirSync(restrictedBin, { recursive: true });
       for (const tool of [
         'awk',
@@ -502,6 +509,7 @@ describe('install.sh', () => {
         const systemPath = fs.existsSync(`/usr/bin/${tool}`)
           ? `/usr/bin/${tool}`
           : `/bin/${tool}`;
+
         fs.symlinkSync(systemPath, join(restrictedBin, tool));
       }
 

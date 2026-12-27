@@ -84,7 +84,6 @@ export function createLoad(deps: LoadDeps): Command {
       config.storage,
       typeof nameArgument === 'string' ? nameArgument : undefined,
     );
-
     const { name: connectionName, connection } =
       await resolveConnection(config);
     const driver = deps.getDriver(connection.driver);

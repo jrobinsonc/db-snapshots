@@ -6,7 +6,6 @@ import { extractChangelogSection } from '../scripts/extract-changelog';
 
 const ROOT_DIR = path.join(import.meta.dir, '..');
 const SCRIPT_PATH = path.join(ROOT_DIR, 'scripts', 'extract-changelog.ts');
-
 const SAMPLE_CHANGELOG = [
   '# @jrobinsonc/db-snapshots',
   '',
@@ -99,10 +98,12 @@ describe('extractChangelogSection', () => {
 
   test('CLI writes extracted release notes to output file and exits non-zero on missing or empty section', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dbs-changelog-'));
+
     tempDirs.push(dir);
 
     const changelogPath = path.join(dir, 'CHANGELOG.md');
     const outPath = path.join(dir, 'release-notes.md');
+
     fs.writeFileSync(changelogPath, SAMPLE_CHANGELOG);
 
     const ok = Bun.spawnSync(

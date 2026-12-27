@@ -9,14 +9,12 @@ import type { ClientCredentials, Driver } from './types';
 
 /** Owner read/write only: the options file holds the password. */
 const OPTIONS_FILE_MODE = 0o600;
-
 const BASE_DUMP_FLAGS = [
   '--single-transaction',
   '--quick',
   '--no-tablespaces',
   '--skip-comments',
 ];
-
 /** MariaDB's mysqldump rejects this flag, so it is only added for MySQL. */
 const MYSQL_ONLY_DUMP_FLAGS = ['--set-gtid-purged=OFF'];
 

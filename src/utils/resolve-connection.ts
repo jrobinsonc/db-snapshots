@@ -45,7 +45,6 @@ const fromDefaultConnection: ResolutionStep = (config) =>
   config.default_connection === undefined
     ? undefined
     : { name: config.default_connection, source: '"default_connection"' };
-
 const fromOnlyConnection: ResolutionStep = (config) => {
   const names = Object.keys(config.connections);
 

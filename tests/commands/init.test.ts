@@ -17,7 +17,6 @@ const ENTRYPOINT = path.join(import.meta.dir, '..', '..', 'index.ts');
 const DEFAULTS_EXTRA_FILE_FLAG = '--defaults-extra-file=';
 const PROMPT_TIMEOUT_MS = 5000;
 const PROMPT_POLL_INTERVAL_MS = 10;
-
 const ANSWERS = {
   name: 'local',
   host: '127.0.0.1',
@@ -142,7 +141,6 @@ describe('commands/init', () => {
 
   test('a typed literal password is written directly and flagged for a warning', async () => {
     const { init } = setup({ ...ANSWERS, password: 's3cret!' });
-
     const result = await init({ args: new Map() });
 
     expect(loadConfig(configPath()).connections['local']?.password).toEqual(
@@ -158,7 +156,6 @@ describe('commands/init', () => {
     'a typed %s reference is kept as given without a warning',
     async (password) => {
       const { init } = setup({ ...ANSWERS, password });
-
       const result = await init({ args: new Map() });
 
       expect(loadConfig(configPath()).connections['local']?.password).toEqual(
@@ -173,9 +170,10 @@ describe('commands/init', () => {
 
   test('it refuses, before prompting, when a config already exists', async () => {
     const existing = '{ "connections": { "keep": { "driver": "mysql" } } }';
-    fs.writeFileSync(configPath(), existing);
-    const { init, asked } = setup(ANSWERS);
 
+    fs.writeFileSync(configPath(), existing);
+
+    const { init, asked } = setup(ANSWERS);
     const error = await init({ args: new Map() }).catch(
       (caught: unknown) => caught,
     );
@@ -189,7 +187,6 @@ describe('commands/init', () => {
 
   test('an empty password writes no password field', async () => {
     const { init } = setup(ANSWERS);
-
     const result = await init({ args: new Map() });
 
     expect(loadConfig(configPath()).connections['local']).not.toHaveProperty(
@@ -205,7 +202,6 @@ describe('commands/init', () => {
 
   test('init → loadConfig → mysqlDriver.withCredentials passes a typed literal password into the Driver options file', async () => {
     const { init } = setup({ ...ANSWERS, password: 's3"cret!' });
-
     const result = await init({ args: new Map() });
 
     expect(result).toEqual({
@@ -244,6 +240,7 @@ describe('commands/init', () => {
       }
 
       const filePath = extraFileArg.slice(DEFAULTS_EXTRA_FILE_FLAG.length);
+
       optionsFileContent = fs.readFileSync(filePath, 'utf8');
     });
 
@@ -253,7 +250,6 @@ describe('commands/init', () => {
   test('CLI writes a literal password directly and warns to keep .db-snapshots.json out of version control', async () => {
     let output = '';
     const decoder = new TextDecoder();
-
     const proc = Bun.spawn(['bun', ENTRYPOINT, 'init', '--no-color'], {
       cwd: root,
       env: { ...process.env, NO_COLOR: '1' },
