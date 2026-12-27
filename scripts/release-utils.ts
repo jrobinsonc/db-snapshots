@@ -32,7 +32,8 @@ export type ExecFn = (
  *
  * @param command - Binary and arguments (never shell-interpolated).
  * @param options - Working directory, environment overrides, and stdio mode.
- * @returns Exit code and captured output (empty strings when `inheritStdio` is true).
+ * @returns Exit code ({@link EXIT_FAILURE} if a signal ended the process) and
+ * captured output (empty strings when `inheritStdio` is true).
  */
 export function defaultExec(
   command: string[],
@@ -59,7 +60,7 @@ export function defaultExec(
     });
 
     return {
-      exitCode: result.exitCode,
+      exitCode: result.exitCode ?? EXIT_FAILURE,
       stdout: '',
       stderr: '',
     };
@@ -74,7 +75,7 @@ export function defaultExec(
   });
 
   return {
-    exitCode: result.exitCode,
+    exitCode: result.exitCode ?? EXIT_FAILURE,
     stdout: result.stdout.toString(),
     stderr: result.stderr.toString(),
   };
