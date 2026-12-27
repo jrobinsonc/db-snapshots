@@ -197,36 +197,36 @@ describe('commands/cleanup', () => {
       connection: 'other',
       created: '2026-10-31T09:00:00Z',
     });
-    writeSnapshot('local_2026-10-31_10-00-00', {
-      driver: 'mysql',
-      connection: 'local',
-      created: '2026-10-31T10:00:00Z',
-    });
-    writeSnapshot('local_2026-10-31_11-00-00', {
-      driver: 'mysql',
-      connection: 'local',
-      created: '2026-10-31T11:00:00Z',
-    });
-    writeSnapshot('local_2026-10-31_12-00-00', {
-      driver: 'mysql',
-      connection: 'local',
-      created: '2026-10-31T12:00:00Z',
-    });
+    // The mismatched Snapshot must be too old to survive in either Connection.
+    for (const connection of ['local', 'other']) {
+      for (const hour of [10, 11, 12]) {
+        writeSnapshot(`${connection}_2026-10-31_${hour}-00-00`, {
+          driver: 'mysql',
+          connection,
+          created: `2026-10-31T${hour}:00:00Z`,
+        });
+      }
+    }
 
     const result = await runCleanup();
 
-    expect(result.deleted.map((snapshot) => snapshot.name)).toEqual([
+    expect(result.deleted.map((snapshot) => snapshot.name).sort()).toEqual([
       'local_2026-10-31_10-00-00',
+      'other_2026-10-31_10-00-00',
     ]);
     expect(fs.readdirSync(storage).sort()).toEqual([
       'local_2026-10-31_09-00-00.sql',
       'local_2026-10-31_11-00-00.sql',
       'local_2026-10-31_12-00-00.sql',
+      'other_2026-10-31_11-00-00.sql',
+      'other_2026-10-31_12-00-00.sql',
     ]);
   });
 
   test('never touches headerless files even when named like an Automatic Snapshot', async () => {
-    writeSnapshot('local_2026-10-31_09-00-00');
+    const headerless = writeSnapshot('local_2026-10-31_09-00-00');
+    const mtime = new Date('2026-10-31T09:00:00Z');
+    fs.utimesSync(headerless, mtime, mtime);
     writeSnapshot('local_2026-10-31_10-00-00', {
       driver: 'mysql',
       connection: 'local',
@@ -245,6 +245,10 @@ describe('commands/cleanup', () => {
 
     const result = await runCleanup();
 
+    expect(result.kept.map((snapshot) => snapshot.name)).toEqual([
+      'local_2026-10-31_12-00-00',
+      'local_2026-10-31_11-00-00',
+    ]);
     expect(result.deleted.map((snapshot) => snapshot.name)).toEqual([
       'local_2026-10-31_10-00-00',
     ]);
